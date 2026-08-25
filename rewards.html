@@ -282,6 +282,20 @@ a{color:inherit}
   color:var(--paper);font:400 15px/1 var(--body);padding:15px 16px;border-radius:12px}
 .signup input:focus{outline:none;border-color:var(--go)}
 .signup .btn{flex:0 0 auto}
+
+/* token distribution chart */
+.dwrap{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:clamp(20px,4vw,44px);align-items:center;margin-top:30px}
+@media (max-width:640px){.dwrap{grid-template-columns:1fr}}
+.donut{width:100%;max-width:260px;margin:0 auto;display:block}
+.donut .seg{transition:opacity .15s}
+.donut:hover .seg{opacity:.45}
+.donut .seg:hover{opacity:1}
+.legend{display:grid;gap:10px}
+.lg{display:flex;align-items:center;font:400 14px/1.5 var(--body);color:var(--dim)}
+.lg b{color:var(--paper);font-weight:700;margin-right:7px;min-width:34px}
+.lg em{font-style:normal;color:var(--faint);margin-left:auto;font:500 13px/1 var(--mono)}
+.sw{width:12px;height:12px;border-radius:3px;margin-right:11px;flex:0 0 12px}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}
 </style>
 </head>
 <body>
@@ -310,7 +324,8 @@ a{color:inherit}
         <a href="#points">Run Points</a>
         <a href="#convert">How points become $RUN</a>
         <a href="#boosts">Boosts</a>
-        <a href="#supply">$RUN supply</a>
+        <a href="#supply">Token distribution</a>
+        <a href="#vesting">Vesting</a>
         <a href="#treasury">Treasury &amp; governance</a>
         <a href="#ronin">Why Ronin</a>
       </div>
@@ -413,8 +428,10 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">Boosts multiply what you earned</h2>
       <p class="band-sub">
-        Boosts never invent points out of nothing — they scale the points you actually earned by
-        running. No runs, nothing to multiply.
+        Both sides of a run earn. The runner earns for shopping and delivering; the
+        requester earns for ordering and confirming they got it. Boosts never invent
+        points out of nothing — they scale the points you actually earned. No activity,
+        nothing to multiply.
       </p>
     </div>
 
@@ -491,49 +508,135 @@ a{color:inherit}
 <section class="band" id="supply">
   <div class="wrap">
     <div class="band-head">
-      <h2 class="h2">$RUN supply, and how it enters the world</h2>
+      <h2 class="h2">Where every $RUN goes</h2>
       <p class="band-sub">
-        The supply is fixed and the release schedule is slow on purpose. Rewards should still
-        mean something in season twenty.
+        One billion $RUN, hard capped, no mechanism to mint beyond it. The majority
+        of it is reserved for the people who actually use RetailRun — and almost
+        none of it exists in circulation on day one.
       </p>
     </div>
 
     <div class="calc" style="margin-top:0">
-      <span class="lbl">Total supply</span><span class="val">1,000,000,000 $RUN — fixed</span>
-      <span class="lbl">Maximum released per season</span><span class="val">1,000,000 $RUN</span>
-      <span class="lbl">Share of supply per season</span><span class="tot">0.1%</span>
+      <span class="lbl">Total supply</span><span class="val">1,000,000,000 $RUN — hard capped</span>
+      <span class="lbl">Reserved for people who earn it</span><span class="tot">530,000,000 (53%)</span>
+      <span class="lbl">Locked at launch</span><span class="val">970,000,000 (97%)</span>
+      <span class="lbl">Circulating at launch</span><span class="val">30,000,000 (3%) — liquidity only</span>
+    </div>
+
+    <div class="dwrap">
+      <svg class="donut" viewBox="0 0 200 200" role="img" aria-label="Token allocation chart">
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#99d63a" stroke-width="34" stroke-dasharray="266.41 236.25" stroke-dashoffset="0.00" transform="rotate(-90 100 100)"><title>Season Rewards — 53%</title></circle>
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#2078fa" stroke-width="34" stroke-dasharray="100.53 402.12" stroke-dashoffset="-266.41" transform="rotate(-90 100 100)"><title>Treasury Reserve — 20%</title></circle>
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#ffd166" stroke-width="34" stroke-dasharray="50.27 452.39" stroke-dashoffset="-366.94" transform="rotate(-90 100 100)"><title>Founders Fund — 10%</title></circle>
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#ef476f" stroke-width="34" stroke-dasharray="35.19 467.47" stroke-dashoffset="-417.20" transform="rotate(-90 100 100)"><title>NFT Buyers — 7%</title></circle>
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#06d6a0" stroke-width="34" stroke-dasharray="35.19 467.47" stroke-dashoffset="-452.39" transform="rotate(-90 100 100)"><title>Investor Reserve — 7%</title></circle>
+      <circle class="seg" cx="100" cy="100" r="80" fill="none" stroke="#f5f7fb" stroke-width="34" stroke-dasharray="15.08 487.58" stroke-dashoffset="-487.58" transform="rotate(-90 100 100)"><title>Liquidity Pool — 3%</title></circle>
+      </svg>
+      <div class="legend">
+        <div class="lg"><span class="sw" style="background:#99d63a"></span><b>53%</b> Season Rewards <em>530M</em></div>
+        <div class="lg"><span class="sw" style="background:#2078fa"></span><b>20%</b> Treasury Reserve <em>200M</em></div>
+        <div class="lg"><span class="sw" style="background:#ffd166"></span><b>10%</b> Founders Fund <em>100M</em></div>
+        <div class="lg"><span class="sw" style="background:#ef476f"></span><b>7%</b> NFT Buyers <em>70M</em></div>
+        <div class="lg"><span class="sw" style="background:#06d6a0"></span><b>7%</b> Investor Reserve <em>70M</em></div>
+        <div class="lg"><span class="sw" style="background:#f5f7fb"></span><b>3%</b> Liquidity Pool <em>30M</em></div>
+      </div>
+    </div>
+
+    <p class="note">
+      The single largest allocation isn't held by founders or investors — it's the
+      pool ordinary users earn from. That's the point.
+    </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="vesting">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">How each allocation unlocks</h2>
+      <p class="band-sub">
+        A cap means nothing without a release schedule. Here's what can move, and when.
+      </p>
     </div>
 
     <div class="formula">
       <div class="frow">
-        <div class="fnum">01</div>
-        <div class="ftext"><b>Fixed supply, no inflation switch.</b> One billion $RUN, total.
-          There is no mechanism to mint beyond it.</div>
+        <div class="fnum">53%</div>
+        <div class="ftext"><b>Season Rewards — 530M, no cliff.</b> Released only as
+          people earn it, season by season, on a declining schedule so early seasons
+          release more than later ones. Points accumulate across a 90-day season, and
+          referrals feed the same balance rather than a separate program — so bringing
+          people in competes on the same leaderboard as running.</div>
       </div>
       <div class="frow">
-        <div class="fnum">02</div>
-        <div class="ftext"><b>Earned into circulation, not sold into it.</b> The season pool is
-          the release valve, and it only opens for points people actually earned. A quiet season
-          releases very little — the unearned remainder is never created.</div>
+        <div class="fnum">20%</div>
+        <div class="ftext"><b>Treasury Reserve — 200M, permanently locked.</b> Never
+          sold directly. Intended to require a governance vote to release, once
+          governance exists.</div>
       </div>
       <div class="frow">
-        <div class="fnum">03</div>
-        <div class="ftext"><b>The pool is re-declared each season.</b> One million is the current
-          ceiling per season, not a guarantee, and it is set openly before a season opens — never
-          adjusted after a snapshot.</div>
+        <div class="fnum">10%</div>
+        <div class="ftext"><b>Founders Fund — 100M, 12-month cliff.</b> 10M at the end
+          of year one, then roughly 833K a month across nine years, enforced by on-chain
+          vesting rather than a promise. A decade-long drip, deliberately.</div>
       </div>
       <div class="frow">
-        <div class="fnum">04</div>
-        <div class="ftext"><b>Revenue flows back.</b> A share of NFT margin and service-fee
-          revenue is used for treasury operations including market purchases of $RUN. This is
-          discretionary treasury policy, not a commitment, a floor, or a promise about price.</div>
+        <div class="fnum">7%</div>
+        <div class="ftext"><b>NFT Buyers — 70M, no cliff.</b> Distributed in equal
+          thirds across three seasons from the mint date, stacking on top of anything
+          earned by running.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">7%</div>
+        <div class="ftext"><b>Investor Reserve — 70M, 6-month cliff.</b> Equal thirds
+          over three years after the cliff, on-chain.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">3%</div>
+        <div class="ftext"><b>Liquidity Pool — 30M, at launch.</b> Seeded to Katana and
+          treasury-owned, so it can't be pulled unilaterally. This is the only $RUN in
+          circulation on day one.</div>
       </div>
     </div>
+
     <p class="note">
-      At 0.1% per season, releasing the full supply through rewards alone would take on the order
-      of a thousand seasons — and only if every season were maxed out, which the earn-rate design
-      makes unlikely by construction.
+      Founders are on the longest lock of anyone. If this works, it works slowly and
+      everyone is still here.
     </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="safeguards">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">The rules that stop it being gamed</h2>
+      <p class="band-sub">
+        A rewards system without guardrails just pays whoever is most willing to abuse
+        it. These are ours, stated in advance.
+      </p>
+    </div>
+
+    <div class="crit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px">
+      <div class="card">
+        <p class="card-k">No last-minute NFT flipping</p>
+        <p class="card-b">An NFT multiplier only counts if the NFT was held for a continuous qualifying period before the season snapshot and is still held at it. Buying one the night before does nothing.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">Referrals compete, not duplicate</p>
+        <p class="card-b">Referral rewards go into your season points rather than a parallel program, so a strong referrer climbs the same leaderboard instead of farming a second one.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">No governance takeover</p>
+        <p class="card-b">If and when governance ships, voting weight is intended to be capped per wallet so no single holder can dominate an outcome.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">Unearned supply is never minted</p>
+        <p class="card-b">A quiet season doesn't dump its pool on anyone. Tokens nobody earned are simply never created.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -589,12 +692,23 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">Why we build on Ronin</h2>
       <p class="band-sub">
-        We needed a chain where a person receiving a small reward isn't punished for it. Most
-        aren't. Ronin is.
+        Ronin is the most proven gaming chain in the industry, and we wanted turn-key
+        infrastructure rather than a science project. Axie Infinity took millions of
+        ordinary people on-chain on Ronin — most of whom had never touched crypto — and
+        the wallet, tooling and community all came out of that. It let us bolt a
+        gamification layer onto RetailRun instead of building one from scratch.
       </p>
     </div>
 
     <div class="why">
+      <div class="card">
+        <p class="card-k">A proven track record</p>
+        <p class="card-b">Ronin didn't theorise about onboarding non-crypto users at scale — it did it, with Axie Infinity, at a size almost nothing else has matched.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">Turn-key, not a science project</p>
+        <p class="card-b">Wallet, tokens, NFTs and marketplace already work together. We shipped a rewards layer in weeks instead of building infrastructure for a year.</p>
+      </div>
       <div class="card">
         <p class="card-k">Fees that don't eat the reward</p>
         <p class="card-b">Getting paid a few dollars of rewards is pointless if the transfer costs more than the reward. Ronin's fees are small enough that a season payout arrives intact.</p>
