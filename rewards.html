@@ -296,6 +296,17 @@ a{color:inherit}
 .lg em{font-style:normal;color:var(--faint);margin-left:auto;font:500 13px/1 var(--mono)}
 .sw{width:12px;height:12px;border-radius:3px;margin-right:11px;flex:0 0 12px}
 .crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}
+
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:28px}
+.sp{border:1px solid var(--line);border-radius:14px;padding:18px}
+.sp b{display:block;font:800 30px/1 var(--head);margin-bottom:4px}
+.sp span{display:block;font:600 14px/1.4 var(--body);color:var(--paper)}
+.sp em{display:block;font-style:normal;font:400 12px/1.5 var(--body);color:var(--faint);margin-top:6px}
+.sp-a{border-color:rgba(153,214,58,.35);background:rgba(153,214,58,.06)}
+.sp-a b{color:var(--go)}
+.sp-b{border-color:rgba(32,120,250,.28);background:rgba(32,120,250,.05)}
+.sp-b b{color:#2078fa}
+.sp-c b{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -326,6 +337,7 @@ a{color:inherit}
         <a href="#boosts">Boosts</a>
         <a href="#supply">Token distribution</a>
         <a href="#vesting">Vesting</a>
+        <a href="#emission">Season schedule</a>
         <a href="#treasury">Treasury &amp; governance</a>
         <a href="#ronin">Why Ronin</a>
       </div>
@@ -542,9 +554,16 @@ a{color:inherit}
       </div>
     </div>
 
+    <div class="split">
+      <div class="sp sp-a"><b>63%</b><span>Community</span><em>earned by users, NFT holders, liquidity</em></div>
+      <div class="sp sp-b"><b>20%</b><span>Treasury</span><em>governance-bound, never sold directly</em></div>
+      <div class="sp sp-c"><b>17%</b><span>Insiders</span><em>founders 10% + investors 7%</em></div>
+    </div>
+
     <p class="note">
-      The single largest allocation isn't held by founders or investors — it's the
-      pool ordinary users earn from. That's the point.
+      The community's share is <b>3.7&times; larger than founders and investors
+      combined</b>, and the single biggest allocation is the pool ordinary users earn
+      from. Founders hold 10% — and unlock <b>nothing at all</b> in year one.
     </p>
   </div>
 </section>
@@ -564,9 +583,11 @@ a{color:inherit}
       <div class="frow">
         <div class="fnum">53%</div>
         <div class="ftext"><b>Season Rewards — 530M, no cliff.</b> Released only as
-          people earn it, season by season, on a declining schedule so early seasons
-          release more than later ones. Points accumulate across a 90-day season, and
-          referrals feed the same balance rather than a separate program — so bringing
+          people earn it, season by season, on a schedule that declines 25% a year —
+          so early seasons, when there are fewest people and most risk, pay the most.
+          About 90% of the allocation is released by year nine, the same horizon the
+          founders' vesting runs on. Points accumulate across a 90-day season, and
+          referrals feed the same balance rather than a separate program, so bringing
           people in competes on the same leaderboard as running.</div>
       </div>
       <div class="frow">
@@ -603,6 +624,46 @@ a{color:inherit}
     <p class="note">
       Founders are on the longest lock of anyone. If this works, it works slowly and
       everyone is still here.
+    </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="emission">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">The season schedule, in numbers</h2>
+      <p class="band-sub">
+        Each season opens with a published ceiling. It declines 25% a year, so the
+        earliest seasons — the ones with the fewest people and the most risk — are the
+        most generous.
+      </p>
+    </div>
+
+    <div class="calc" style="margin-top:0">
+      <span class="lbl">Year 1 ceiling</span><span class="val">~33,000,000 $RUN per season</span>
+      <span class="lbl">Year 3</span><span class="val">~18,600,000 per season</span>
+      <span class="lbl">Year 5</span><span class="val">~10,500,000 per season</span>
+      <span class="lbl">Year 9</span><span class="tot">~90% of the 530M released</span>
+    </div>
+
+    <div class="gov" style="margin-top:26px">
+      <p class="gov-t">Read this before doing the maths</p>
+      <p class="card-b" style="margin:0">
+        These are <b>ceilings, not payouts.</b> $RUN is only minted when someone earns
+        it — points convert at a published rate, and whatever isn't earned is never
+        created. A quiet season mints a tiny fraction of its ceiling and the remainder
+        simply doesn't come into existence. So multiplying the ceiling by four seasons
+        does <em>not</em> give you an inflation rate; it gives you the maximum that
+        could ever be reached in a year of extraordinary activity.
+      </p>
+    </div>
+
+    <p class="note">
+      For scale: hitting a year-one ceiling would take on the order of a million
+      completed runs in a single 90-day season. We are nowhere near that, and we'd
+      rather the ceiling be irrelevant than have it quietly shrink what real users earn.
     </p>
   </div>
 </section>
