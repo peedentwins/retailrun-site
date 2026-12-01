@@ -248,6 +248,18 @@ a{color:inherit}
   .ripple{animation:none;opacity:.3}
   html{scroll-behavior:auto}
 }
+
+/* Photos (Dec 2026) */
+@media (max-width:480px){.nav .pill{display:none}}
+.hero-photo{position:relative;overflow:hidden}
+.hero-photo>.wrap{position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0;
+  background:linear-gradient(90deg,var(--ink) 0%,rgba(10,10,15,.85) 45%,rgba(10,10,15,.25) 100%),
+  url(img/season.jpg) right center/cover no-repeat}
+@media (max-width:900px){
+  .hero-bg{background:linear-gradient(180deg,rgba(10,10,15,.55) 0%,rgba(10,10,15,.92) 60%,var(--ink) 100%),
+    url(img/season.jpg) 85% top/auto 55% no-repeat}
+}
 </style>
 <style>
 /* rewards-page additions */
@@ -317,22 +329,24 @@ a{color:inherit}
       <div class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></div>
     </a>
     <div class="nav-spacer"></div>
-    <div class="pill">Alpha — invite only</div>
+    <div class="pill">Beta — invite only</div>
   </div>
 </nav>
 
-<header class="hero" style="padding-bottom:clamp(40px,6vw,70px)">
+<header class="hero hero-photo" style="padding-bottom:clamp(40px,6vw,70px)">
+  <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap">
     <div>
       <p class="eyebrow">Rewards &amp; $RUN</p>
       <h1 class="h1">Doing favors<br><em>should count for something.</em></h1>
       <p class="lede">
-        Every run you make for your circle earns Run Points. At the end of a season those
-        points close on a snapshot and convert to <b class="tok">$RUN</b> — sent to your own
-        Ronin wallet by a contract, not by us.
+        Every run you make for your circle earns Run Points. Once <b class="tok">$RUN</b>
+        launches, a season's points close on a snapshot and convert to $RUN — sent to your
+        own Ronin wallet by a contract, not by us. During the beta, you earn Run Points only.
       </p>
       <div class="subnav" style="margin-top:26px">
         <a href="#points">Run Points</a>
+        <a href="#token">What $RUN is</a>
         <a href="#convert">How points become $RUN</a>
         <a href="#boosts">Boosts</a>
         <a href="#supply">Token distribution</a>
@@ -379,6 +393,47 @@ a{color:inherit}
     <p class="note">
       A real breakdown from the app. Every line is auditable — nothing is rounded in behind the scenes.
     </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="token">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">What $RUN is, and what it isn't</h2>
+      <p class="band-sub">
+        $RUN is a utility and governance token for the people who use RetailRun.
+        It is not an investment. Please read this before anything else on this page.
+      </p>
+    </div>
+    <div class="formula">
+      <div class="frow">
+        <div class="fnum">01</div>
+        <div class="ftext"><b>Not live yet.</b> During the beta you earn Run Points only.
+          $RUN launches later, once there's enough liquidity for it to be usable. Until then,
+          no $RUN is minted or sent to anyone.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">02</div>
+        <div class="ftext"><b>No guaranteed price.</b> The $RUN you receive for your Run Points
+          has no fixed or guaranteed sell price. Its price is set by supply and demand on the
+          open market. It can go down as well as up, and there may be times when no one wants
+          to buy it.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">03</div>
+        <div class="ftext"><b>Not an investment.</b> Defient Co. and RetailRun don't guarantee a
+          price per token, and don't promote $RUN as something that will be valuable in the
+          future. Please don't earn, buy or hold it expecting a profit.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">04</div>
+        <div class="ftext"><b>Built to be used.</b> $RUN is meant for use inside RetailRun, such
+          as boosting the rewards you earn, and to give the people who use RetailRun a say
+          through governance once governance launches.</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -449,12 +504,12 @@ a{color:inherit}
 
     <div class="priv">
       <div class="card nft-card">
-        <div class="nft-top"><p class="card-k">Dash Genesis</p><span class="soon">At beta</span></div>
+        <div class="nft-top"><p class="card-k">Dash Genesis</p><span class="soon">Coming soon</span></div>
         <p class="mult">1.20&times;</p>
         <p class="card-b">1,000 ever made. Boosts every season you play, permanently, plus a founder's bonus each season. The long-term way to boost.</p>
       </div>
       <div class="card nft-card">
-        <div class="nft-top"><p class="card-k">Dash Season</p><span class="soon">At beta</span></div>
+        <div class="nft-top"><p class="card-k">Dash Season</p><span class="soon">Coming soon</span></div>
         <p class="mult">1.10&times;</p>
         <p class="card-b">One collection per season, released after Genesis sells out. Boosts its own season at 1.10&times; — and then keeps earning as a Relic. See below.</p>
       </div>
@@ -708,7 +763,7 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">The treasury, and who should steer it</h2>
       <p class="band-sub">
-        RetailRun takes a flat 10% service fee. As the network grows, part of what the ecosystem
+        RetailRun takes a 10% service fee, never more than $1 per order. As the network grows, part of what the ecosystem
         generates is intended to accumulate in a treasury rather than being fully extracted.
       </p>
     </div>
@@ -800,7 +855,7 @@ a{color:inherit}
   <div class="wrap">
     <h2 class="h2">Get in early</h2>
     <p class="band-sub" style="margin:0 auto 30px;max-width:48ch">
-      RetailRun is in closed alpha. Leave your email for a beta invite, or come ask us
+      RetailRun is in closed beta. Leave your email for an invite, or come ask us
       anything in Discord.
     </p>
 
@@ -825,11 +880,13 @@ a{color:inherit}
       <div><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
     </div>
     <p class="disc">
-      Run Points and any associated tokens are rewards for using the app. They are not an
-      investment, are not offered for sale, carry no promise of value or profit, and confer no
-      ownership, revenue share, or control over RetailRun or Defient Co. Reward mechanics,
-      including any future governance, are subject to change. Figures shown are illustrative
-      examples.
+      Run Points have no cash value and can't be bought, sold or transferred. $RUN is a
+      utility and governance token for people who use RetailRun. It is not an investment, confers no ownership, revenue share or control over RetailRun or Defient Co.,
+      and Defient Co. does not offer or promote it as one. $RUN has no guaranteed sell price:
+      any market price is set by supply and demand, and Defient Co. / RetailRun does not
+      guarantee its price or suggest it will be valuable in the future. $RUN is not live
+      during the beta. Reward mechanics, including any future governance, are subject to
+      change. Figures shown are illustrative examples.
     </p>
   </div>
 </footer>

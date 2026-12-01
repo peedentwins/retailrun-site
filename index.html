@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RetailRun — Want Something? Your peer-to-peer convenience store.</title>
-<meta name="description" content="Want something? RetailRun is your peer-to-peer convenience store — someone in your circle is already at the store, so they grab it on the way. 10% flat. No delivery fee, no minimum, never a stranger.">
+<meta name="description" content="Want something? RetailRun is your peer-to-peer convenience store — someone in your circle is already at the store, so they grab it on the way. A 10% service fee, never more than $1. No delivery fee, no minimum, never a stranger.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="RetailRun — Want Something?">
@@ -243,6 +243,21 @@ a{color:inherit}
   .receipt-grid{grid-template-columns:1fr}
   .h1{font-size:clamp(36px,10vw,54px)}
 }
+
+/* Photos (Dec 2026) */
+@media (max-width:480px){.nav .pill{display:none}}
+.hero-photo{position:relative;overflow:hidden}
+.hero-photo>.wrap{position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0;
+  background:linear-gradient(90deg,var(--ink) 0%,rgba(10,10,15,.92) 40%,rgba(10,10,15,.62) 100%),
+  url(img/friends-coffee.jpg) 78% 30%/cover no-repeat}
+.card.has-img{overflow:hidden}
+.card-img{display:block;width:calc(100% + 52px);max-width:none;height:auto;margin:-26px -26px 20px;aspect-ratio:16/10;object-fit:cover}
+.step-img{display:block;width:calc(100% + 48px);max-width:none;height:auto;margin:-28px -24px 20px;aspect-ratio:16/10;object-fit:cover;object-position:center 40%}
+@media (max-width:900px){
+  .hero-bg{background:linear-gradient(180deg,rgba(10,10,15,.80) 0%,rgba(10,10,15,.93) 55%,var(--ink) 100%),
+    url(img/friends-coffee.jpg) center 25%/cover no-repeat}
+}
 @media (prefers-reduced-motion:reduce){
   .seq{animation:none;opacity:1;transform:none}
   .ripple{animation:none;opacity:.3}
@@ -273,11 +288,12 @@ a{color:inherit}
     <div class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></div>
     <div class="nav-spacer"></div>
     <a class="nav-link" href="rewards.html">Rewards</a>
-    <div class="pill">Alpha — invite only</div>
+    <div class="pill">Beta — invite only</div>
   </div>
 </nav>
 
-<header class="hero">
+<header class="hero hero-photo">
+  <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">Your peer-to-peer convenience store</p>
@@ -350,17 +366,20 @@ a{color:inherit}
     </div>
 
     <div class="priv">
-      <div class="card">
+      <div class="card has-img">
+        <img class="card-img" src="img/coffee.jpg" alt="Someone at a coffee shop counter seeing coworkers' orders arrive on their phone" loading="lazy" width="1200" height="675">
         <p class="card-k">Before work</p>
         <h3 class="card-t">Coffee for the desk</h3>
         <p class="card-b">You're in line at Starbucks anyway. Four coworkers want in. You carry a tray instead of a cup.</p>
       </div>
-      <div class="card">
+      <div class="card has-img">
+        <img class="card-img" src="img/corner-store.jpg" alt="Someone outside a corner store at night, asking friends what they want" loading="lazy" width="1200" height="675">
         <p class="card-k">On your way</p>
         <h3 class="card-t">Passing a store</h3>
         <p class="card-b">Driving to a friend's place and there's a shop on the corner. Ask before you park.</p>
       </div>
-      <div class="card">
+      <div class="card has-img">
+        <img class="card-img" style="object-position:75% center" src="img/grocery.jpg" alt="Someone at a grocery store entrance announcing a run from their phone" loading="lazy" width="1200" height="675">
         <p class="card-k">Already there</p>
         <h3 class="card-t">Standing in the aisle</h3>
         <p class="card-b">Sunday grocery run. Your neighbor needs milk and you're right next to it.</p>
@@ -391,16 +410,19 @@ a{color:inherit}
     </div>
     <div class="steps">
       <div class="step">
+        <img class="step-img" src="img/orders-arriving.jpg" alt="A phone on a shopping cart with orders arriving" loading="lazy" width="900" height="900">
         <p class="step-n">STEP 01</p>
         <h3 class="step-t">Announce</h3>
         <p class="step-b">You walk into a store and tell your circle you're there. Takes one tap.</p>
       </div>
       <div class="step">
+        <img class="step-img" src="img/ordering-at-home.jpg" alt="A friend at home adding items to a run from the couch" loading="lazy" width="1200" height="675">
         <p class="step-n">STEP 02</p>
         <h3 class="step-t">They order</h3>
         <p class="step-b">People nearby get a notification, browse the menu, and send you a short list.</p>
       </div>
       <div class="step">
+        <img class="step-img" src="img/friends-coffee.jpg" alt="Friends handing out a tray of coffees" loading="lazy" width="900" height="1350">
         <p class="step-n">STEP 03</p>
         <h3 class="step-t">You deliver</h3>
         <p class="step-b">Drop it off on your way. You're reimbursed for the receipt and keep every cent of the tip.</p>
@@ -416,7 +438,7 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">Read the receipt</h2>
       <p class="band-sub">
-        Most delivery apps stack four or five charges on a $20 order. We charge one, and we show it.
+        Most delivery apps stack four or five charges on a $20 order. We charge one small fee, never more than $1, and we show it.
       </p>
     </div>
     <div class="receipt-grid">
@@ -435,10 +457,11 @@ a{color:inherit}
         <div class="li"><span>Items — shelf price</span><span>$20.00</span></div>
         <div class="li zero"><span>Store commission</span><span>$0.00</span></div>
         <div class="li zero"><span>Delivery fee</span><span>$0.00</span></div>
-        <div class="li"><span>Service fee — 10%</span><span>+ $2.00</span></div>
+        <div class="li"><span>Service fee — 10%, max $1</span><span>+ $1.00</span></div>
         <div class="li zero"><span>Small-order fee</span><span>$0.00</span></div>
-        <div class="li tot"><span>You pay</span><span>$22.00</span></div>
-        <p class="receipt-note">100% of your tip goes to the runner. We never take a cut of it.</p>
+        <div class="li"><span>Card processing, at cost</span><span>+ $0.94</span></div>
+        <div class="li tot"><span>You pay</span><span>$21.94</span></div>
+        <p class="receipt-note">Card processing goes to Stripe, not us, and is $0 when you pay with crypto. 100% of your tip goes to the runner. We never take a cut of it.</p>
       </div>
     </div>
   </div>
@@ -511,8 +534,9 @@ a{color:inherit}
       <h2 class="h2">Your runs settle on-chain</h2>
       <p class="band-sub">
         RetailRun's reward layer lives on <strong>Ronin</strong> — the same network
-        as Axie Infinity. Points are earned in the app. What they turn into is
-        yours, in your own wallet, and we can't take it back.
+        as Axie Infinity. During the beta you earn <b>Run Points</b>. $RUN isn't live
+        yet: it launches later, and when it does, what your points turn into is yours,
+        in your own wallet, and we can't take it back.
       </p>
     </div>
 
@@ -522,7 +546,7 @@ a{color:inherit}
           <p class="eyebrow">How a season works</p>
           <p class="chain-step"><span class="chain-n">01</span><span>Every completed run and request earns Run Points, logged line by line.</span></p>
           <p class="chain-step"><span class="chain-n">02</span><span>A season runs 90 days, then closes on a snapshot — no recalculations after.</span></p>
-          <p class="chain-step"><span class="chain-n">03</span><span>Points convert to <b class="tok">$RUN</b> at a published rate — you get what you <em>earned</em>, not a slice handed out regardless. A season pool caps the total.</span></p>
+          <p class="chain-step"><span class="chain-n">03</span><span>Once $RUN launches, points convert to <b class="tok">$RUN</b> at a published rate — you get what you <em>earned</em>, not a slice handed out regardless. A season pool caps the total.</span></p>
           <p class="chain-step"><span class="chain-n">04</span><span>It lands in the Ronin wallet you verified. The distributor contract sends it — not us.</span></p>
         </div>
         <div class="ledger" aria-label="Example points ledger">
@@ -546,12 +570,12 @@ a{color:inherit}
 
     <div class="priv">
       <div class="card nft-card">
-        <div class="nft-top"><p class="card-k">Dash Genesis</p><span class="soon">At beta</span></div>
+        <div class="nft-top"><p class="card-k">Dash Genesis</p><span class="soon">Coming soon</span></div>
         <p class="mult">1.20&times;</p>
         <p class="card-b">1,000 ever made. Boosts every season you play, permanently, plus a founder's bonus each season. Sequential token IDs — the early ones stay early.</p>
       </div>
       <div class="card nft-card">
-        <div class="nft-top"><p class="card-k">Dash Season</p><span class="soon">At beta</span></div>
+        <div class="nft-top"><p class="card-k">Dash Season</p><span class="soon">Coming soon</span></div>
         <p class="mult">1.10&times;</p>
         <p class="card-b">One per season, released after Genesis sells out. Boosts its own season, then becomes a Relic you keep — past seasons count toward collector bonuses.</p>
       </div>
@@ -583,7 +607,7 @@ a{color:inherit}
   <div class="wrap">
     <h2 class="h2">Going out anyway?</h2>
     <p class="band-sub" style="margin:0 auto 30px;max-width:46ch">
-      RetailRun is in closed alpha with a small group of runners. Leave your email for a
+      RetailRun is in closed beta with a small group of runners. Leave your email for a
       beta invite, or come ask us anything in Discord.
     </p>
     <!-- FORMSPREE: replace YOUR_FORM_ID with the ID from your Formspree form -->
@@ -607,9 +631,13 @@ a{color:inherit}
       <div><a href="rewards.html">Rewards</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
     </div>
     <p class="disc">
-      Run Points and any associated tokens are rewards for using the app. They are not an
-      investment, carry no promise of value, and are not offered for sale. Figures shown are
-      illustrative examples.
+      Run Points have no cash value and can't be bought, sold or transferred. $RUN is a
+      utility and governance token for people who use RetailRun. It is not an investment,
+      and Defient Co. does not offer or promote it as one. $RUN has no guaranteed sell price:
+      any market price is set by supply and demand, and Defient Co. / RetailRun does not
+      guarantee its price or suggest it will be valuable in the future. $RUN is not live
+      during the beta. Reward mechanics, including any future governance, are subject to
+      change. Figures shown are illustrative examples.
     </p>
   </div>
 </footer>
