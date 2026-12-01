@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="RetailRun — Rewards, $RUN and the treasury">
-<meta property="og:description" content="Earn by running for your circle. Points close on a season snapshot and settle in your own Ronin wallet.">
+<meta property="og:description" content="Earn Run Points by running for your circle, then convert them to $RUN in your own Ronin wallet whenever you choose.">
 <meta property="og:image" content="logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -341,8 +341,8 @@ a{color:inherit}
       <h1 class="h1">Doing favors<br><em>should count for something.</em></h1>
       <p class="lede">
         Every run you make for your circle earns Run Points. Once <b class="tok">$RUN</b>
-        launches, a season's points close on a snapshot and convert to $RUN — sent to your
-        own Ronin wallet by a contract, not by us. During the beta, you earn Run Points only.
+        launches, you convert settled points to $RUN whenever you choose, sent to your own
+        Ronin wallet by a contract, not by us. During the beta, you earn Run Points only.
       </p>
       <div class="subnav" style="margin-top:26px">
         <a href="#points">Run Points</a>
@@ -444,46 +444,49 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">How points become $RUN</h2>
       <p class="band-sub">
-        A season closes on a snapshot. After that moment nothing recalculates — your total is
-        frozen, signed, and paid. Here is the whole conversion, in order.
+        There's no big payout day. Once $RUN launches, you convert your settled points
+        whenever you choose. Here's how it works, in order.
       </p>
     </div>
 
     <div class="formula">
       <div class="frow">
         <div class="fnum">01</div>
-        <div class="ftext"><b>Your points are adjusted for boosts.</b> Any multipliers you qualified
-          for at snapshot time are applied to what you earned.</div>
+        <div class="ftext"><b>Points settle first.</b> Points from an order become claimable about a
+          week after it's completed, once there's been time for refunds and fraud checks.
+          Points that are later reversed are simply removed.</div>
       </div>
       <div class="frow">
         <div class="fnum">02</div>
-        <div class="ftext"><b>Rank tilts the result.</b> The season leaderboard is bracketed — the
-          top of the board converts at a higher rate than the middle, and the middle higher than
-          the rest. Running more moves you up.</div>
+        <div class="ftext"><b>You choose when.</b> Convert settled points to <b class="tok">$RUN</b>
+          any time, in any amount above a small minimum. Claim weekly, once a season, or not at
+          all. Unclaimed points never expire. You pay a small Ronin network fee to mint.</div>
       </div>
       <div class="frow">
         <div class="fnum">03</div>
-        <div class="ftext"><b>Points convert at a published rate.</b> A set number of points equals
-          one <b class="tok">$RUN</b>. This is the part that matters: you receive what you
-          <em>earned</em> — not a slice of a pot that gets handed out regardless.</div>
+        <div class="ftext"><b>Points convert at a published rate, with your boosts.</b> A set number
+          of points equals one <b class="tok">$RUN</b>, and the boosts you qualify for when you
+          claim are applied. You receive what you <em>earned</em>, not a slice of a pot that gets
+          handed out regardless.</div>
       </div>
       <div class="frow">
         <div class="fnum">04</div>
-        <div class="ftext"><b>A season pool caps the total.</b> Each season has a maximum. If a
-          season is busy enough that earnings would exceed it, everyone is scaled back by the same
-          proportion — never first-come-first-served.</div>
+        <div class="ftext"><b>Each season has a budget.</b> Claims draw from a published season
+          ceiling. If a season is busy enough to approach it, the rate steps down for the rest of
+          that season on a published schedule, never by surprise.</div>
       </div>
       <div class="frow">
         <div class="fnum">05</div>
-        <div class="ftext"><b>What isn't earned is never minted.</b> If a season's activity only
-          earns a fraction of the pool, only that fraction is created. The rest doesn't get
-          distributed to anyone — it simply never comes into existence.</div>
+        <div class="ftext"><b>What isn't earned is never minted.</b> $RUN is created only when someone
+          claims points they actually earned. Whatever isn't earned and claimed simply never
+          comes into existence.</div>
       </div>
     </div>
 
     <p class="note">
-      That last point is the design decision we care most about. A rewards pool that always empties
-      itself teaches people that showing up doesn't matter. This one only pays for work actually done.
+      Why no payout day: if everyone received their tokens on the same date, many would sell on the
+      same date, and everyone else would learn to wait for it. Letting each person claim when they
+      choose spreads that out, and only pays for work actually done.
     </p>
   </div>
 </section>
@@ -516,7 +519,7 @@ a{color:inherit}
       <div class="card nft-card">
         <div class="nft-top"><p class="card-k">Holding $RUN</p><span class="soon">Planned</span></div>
         <p class="mult mult-none">&mdash;</p>
-        <p class="card-b">Keeping what you earned is intended to boost future seasons — rewarding people who stay in the ecosystem rather than cashing out immediately.</p>
+        <p class="card-b">Hold $RUN in your verified wallet and the Run Points you earn get a boost. The more you hold, the bigger the boost, in published steps. No locking and no extra tokens for locking; it's simply what's in your wallet.</p>
       </div>
     </div>
 
@@ -530,7 +533,7 @@ a{color:inherit}
       <div class="frow">
         <div class="fnum">01</div>
         <div class="ftext"><b>Set bonus, permanently.</b> Holding three or more from a single
-          collection earns a flat points bonus at every future snapshot — not just during that
+          collection earns a flat points bonus in every future season — not just during that
           collection's own season.</div>
       </div>
       <div class="frow">
@@ -738,7 +741,7 @@ a{color:inherit}
     <div class="crit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px">
       <div class="card">
         <p class="card-k">No last-minute NFT flipping</p>
-        <p class="card-b">An NFT multiplier only counts if the NFT was held for a continuous qualifying period before the season snapshot and is still held at it. Buying one the night before does nothing.</p>
+        <p class="card-b">An NFT multiplier only counts if the NFT was held for a continuous qualifying period before you claim and is still held when you do. Buying one the night before you claim does nothing.</p>
       </div>
       <div class="card">
         <p class="card-k">Referrals compete, not duplicate</p>
@@ -845,7 +848,7 @@ a{color:inherit}
 
     <p class="note">
       Your rewards settle in a wallet you control. Once a season pays out, the tokens are yours —
-      we can't claw them back, freeze them, or change the amount after the snapshot.
+      we can't claw them back, freeze them, or change the amount after you claim.
     </p>
   </div>
 </section>
