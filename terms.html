@@ -407,8 +407,8 @@ a{color:inherit}
 
     <h2>5. Crypto payments (optional)</h2>
     <ul>
-      <li>Some orders can be paid in supported tokens on the Ronin network. The requester pays RetailRun's service fee first, then pays the runner, each as a separate transaction from their own wallet.</li>
-      <li>RetailRun never holds your crypto. Payments go directly from the requester's wallet to the runner's wallet and RetailRun's fee wallet.</li>
+      <li>Some orders can be paid in supported tokens on the Ronin network, from the requester's own wallet. Payments go through RetailRun's payment contract, which in the same transaction sends RetailRun's service fee to RetailRun and the rest to the runner. If either part fails, nothing is sent. Where the payment contract isn't available, the requester pays RetailRun's service fee first and then the runner, as two separate transactions.</li>
+      <li>RetailRun never holds your crypto. The payment contract has no owner and passes each payment straight through to the runner and RetailRun's fee wallet; it can't keep, hold or redirect funds.</li>
       <li><b>Blockchain transactions can't be reversed.</b> Check the amount, token and network before you approve a payment. We can't recover funds sent to the wrong address or on the wrong network.</li>
       <li>Token prices move. A crypto price quote is valid only for a short time, and network fees are paid by the sender.</li>
       <li>Because crypto payments can't be pulled back, an order paid in crypto can't be cancelled in the app. Contact us and we'll help the two of you sort it out.</li>
