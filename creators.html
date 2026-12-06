@@ -252,6 +252,8 @@ a{color:inherit}
 .perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:26px}
 .perk{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--ink-2)}
 .perk.pro{border-color:var(--go);background:linear-gradient(180deg,rgba(153,214,58,.10),var(--ink-2))}
+.perk.elite{border-color:var(--near);background:linear-gradient(180deg,rgba(32,120,250,.14),var(--ink-2))}
+.perk.elite .at{color:var(--near)}
 .perk h3{font-family:var(--display);font-size:24px;margin:0 0 4px}
 .perk .at{font-family:var(--mono);font-size:12px;color:var(--go);letter-spacing:.12em;margin:0 0 14px;text-transform:uppercase}
 .perk ul{margin:0;padding-left:20px}
@@ -299,19 +301,6 @@ a{color:inherit}
 .signup input:focus{outline:none;border-color:var(--go)}
 .signup .btn{flex:0 0 auto}
 
-.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:26px}
-.perk{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--ink-2)}
-.perk.pro{border-color:var(--go);background:linear-gradient(180deg,rgba(153,214,58,.10),var(--ink-2))}
-.perk h3{font-family:var(--display);font-size:24px;margin:0 0 4px}
-.perk .at{font-family:var(--mono);font-size:12px;color:var(--go);letter-spacing:.12em;margin:0 0 14px;text-transform:uppercase}
-.perk ul{margin:0;padding-left:20px}
-.perk li{margin:0 0 10px;color:var(--paper)}
-.perk li span{color:var(--dim)}
-.regular{margin-top:18px;color:var(--dim);font-size:15px}
-.rules{margin:22px 0 0;padding-left:22px;max-width:760px}
-.rules li{margin:0 0 10px}
-.code-big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw,72px);letter-spacing:.06em;color:var(--go);margin:8px 0 4px;word-break:break-all}
-.from{color:var(--dim);margin:0 0 18px}
 
 </style>
 <style>
@@ -329,19 +318,6 @@ a{color:inherit}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 .crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}
 
-.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:26px}
-.perk{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--ink-2)}
-.perk.pro{border-color:var(--go);background:linear-gradient(180deg,rgba(153,214,58,.10),var(--ink-2))}
-.perk h3{font-family:var(--display);font-size:24px;margin:0 0 4px}
-.perk .at{font-family:var(--mono);font-size:12px;color:var(--go);letter-spacing:.12em;margin:0 0 14px;text-transform:uppercase}
-.perk ul{margin:0;padding-left:20px}
-.perk li{margin:0 0 10px;color:var(--paper)}
-.perk li span{color:var(--dim)}
-.regular{margin-top:18px;color:var(--dim);font-size:15px}
-.rules{margin:22px 0 0;padding-left:22px;max-width:760px}
-.rules li{margin:0 0 10px}
-.code-big{font-family:var(--display);font-weight:900;font-size:clamp(40px,10vw,72px);letter-spacing:.06em;color:var(--go);margin:8px 0 4px;word-break:break-all}
-.from{color:var(--dim);margin:0 0 18px}
 
 </style>
 </head>
@@ -366,8 +342,9 @@ a{color:inherit}
       <h1 class="h1">Bring your people.<br><em>Earn more for it.</em></h1>
       <p class="lede">
         RetailRun grows one circle at a time. The Creator Program is for early adopters
-        who bring people in: you get your own creator code and earn more than a regular
-        referral for everyone who joins with it and gets going.
+        who bring people in: you get your own creator code, earn more than a regular
+        referral for everyone who joins with it and gets going, and at scale a monthly
+        reward on their activity.
       </p>
       <p style="margin:22px 0 0"><a class="btn btn-go" href="https://discord.gg/h5bg3FECbe" target="_blank" rel="noopener">Ask about it on Discord</a></p>
     </div>
@@ -427,6 +404,16 @@ a{color:inherit}
           <li><b>+25 points</b> every time they order, for their first 180 days <span>(up to 3,000 per person)</span></li>
           <li><b>×1.10 season boost</b> on your own points</li>
           <li>Coming: Dash NFT perks when the collections launch, and early access to new features</li>
+        </ul>
+      </div>
+      <div class="perk elite">
+        <h3>Creator Elite</h3>
+        <p class="at">100 active in a month</p>
+        <ul>
+          <li>Any month at least <b>100 people you brought in</b> complete an order, you get <b>15% of the order points each of them earns</b> that month</li>
+          <li><b>New points</b> for you, never taken from them</li>
+          <li>On top of all your other creator rewards</li>
+          <li>Paid automatically on the 1st of the next month</li>
         </ul>
       </div>
     </div>
