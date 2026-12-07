@@ -245,7 +245,9 @@ a{color:inherit}
 }
 
 /* Photos (Dec 2026) */
-@media (max-width:480px){.nav .pill{display:none}}
+@media (max-width:480px){.nav .pill{display:none}.nav-link{margin-right:10px;font-size:13px}}
+@media (max-width:420px){.nav-name{display:none}}
+.soon.new{color:var(--go);border-color:rgba(153,214,58,.45)}
 .hero-photo{position:relative;overflow:hidden}
 .hero-photo>.wrap{position:relative;z-index:1}
 .hero-bg{position:absolute;inset:0;z-index:0;
@@ -287,6 +289,7 @@ a{color:inherit}
     <img class="mark" src="logo-mark.png" alt="RetailRun logo" width="38" height="26">
     <div class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></div>
     <div class="nav-spacer"></div>
+    <a class="nav-link" href="#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
     <a class="nav-link" href="rewards.html">Rewards</a>
     <div class="pill">Beta — invite only</div>
@@ -437,6 +440,66 @@ a{color:inherit}
         they want and pay in their browser, no app needed. Their Run Points are saved from the
         first order, and they get a bonus the first time they sign in to the app.
       </p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">Everything in the app</h2>
+      <p class="band-sub">
+        Built for the trips you already make and the favors you already ask for.
+      </p>
+    </div>
+    <div class="priv feats">
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">For runners</p></div>
+        <h3 class="card-t">Start a run</h3>
+        <p class="card-b">At a store? One tap tells your people you're there. You choose who hears about it: people nearby, or whole circles like Work or Family.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">No app needed</p><span class="soon new">New</span></div>
+        <h3 class="card-t">Order links</h3>
+        <p class="card-b">Text one link to the group chat. Coworkers and family pick what they want and pay from their browser, and their points are saved from the first order.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">For requesters</p><span class="soon new">New</span></div>
+        <h3 class="card-t">Ask for something</h3>
+        <p class="card-b">Nobody heading out? Type what you want, no store needed. RetailRun estimates the price, asks the people you pick, and the first to say yes grabs it.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">Automatic</p><span class="soon new">New</span></div>
+        <h3 class="card-t">Run reminders</h3>
+        <p class="card-b">Same coffee run every morning? RetailRun asks 15 minutes before you usually go, and one tap tells your usual people, so they have time to order.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">No address to type</p></div>
+        <h3 class="card-t">Drop-off map</h3>
+        <p class="card-b">While your order is on its way, your runner sees where to meet you on a map in the app. Only your runner, and only until it's delivered.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">Card or crypto</p></div>
+        <h3 class="card-t">Pay your way</h3>
+        <p class="card-b">Pay by card: we hold the estimate and charge only the real receipt total. Or pay in RON, USDC or ETH on Ronin, with the runner and the fee paid in one approval.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">Fair by design</p></div>
+        <h3 class="card-t">The real receipt</h3>
+        <p class="card-b">Runners correct prices from the receipt, so you pay shelf price. A 10% service fee, never more than $1, and 100% of the tip goes to the runner.</p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">Rewards</p></div>
+        <h3 class="card-t">Run Points and seasons</h3>
+        <p class="card-b">Every run and order earns Run Points, itemized line by line. Each season, your points set your share of the rewards. <a href="rewards.html" style="color:var(--go)">How rewards work</a></p>
+      </div>
+      <div class="card">
+        <div class="nft-top" style="margin-bottom:12px"><p class="card-k">For people who share</p></div>
+        <h3 class="card-t">Creator Program</h3>
+        <p class="card-b">Bring people to RetailRun and earn more for it: your own code, bigger bonuses at 20 active people, and a monthly bonus at 100. <a href="creators.html" style="color:var(--go)">Apply</a></p>
+      </div>
     </div>
   </div>
 </section>
