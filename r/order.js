@@ -251,7 +251,7 @@
   var STEPS = [['requested', 'Order sent'], ['accepted', 'Runner on it'], ['purchased', 'Bought'],
                ['delivered', 'Dropped off'], ['completed', 'Done']];
   function resumeOrder(id) {
-    req('/v1/orders/' + id).then(function (o) {
+    req('/v1/orders/' + id, { auth: true }).then(function (o) {
       order = o;
       if (o.payment_status === 'requires_payment') {
         // Started but never paid: tidy it away and start fresh.
@@ -270,7 +270,7 @@
     renderStatus();
     clearInterval(pollTimer);
     pollTimer = setInterval(function () {
-      req('/v1/orders/' + order.id).then(function (o) { order = o; renderStatus(); }).catch(function () {});
+      req('/v1/orders/' + order.id, { auth: true }).then(function (o) { order = o; renderStatus(); }).catch(function () {});
     }, 15000);
     window.scrollTo(0, 0);
   }
