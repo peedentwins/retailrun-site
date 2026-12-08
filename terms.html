@@ -406,6 +406,9 @@ a{color:inherit}
     </table></div>
     <ul>
       <li>Card payments and runner payouts are handled by Stripe. Runners must set up a Stripe payout account and agree to the <a href="https://stripe.com/connect-account/legal" target="_blank" rel="noopener">Stripe Connected Account Agreement</a> to be paid.</li>
+      <li><b>When runners are paid.</b> A runner's share of a card order (reimbursement for the items and tax, plus 100% of the tip) is sent when the requester confirms they received the order, or automatically 24 hours after the runner marks it handed over if the requester doesn't respond. A runner's first 5 card payouts are held for 7 days after the order is confirmed. Once a payout is sent, Stripe deposits it into the runner's bank account on its usual schedule.</li>
+      <li><b>Held and frozen payouts.</b> We may hold a payout, or pause an account, while we review a payment dispute or activity that looks like fraud. If a card payment is disputed after a runner was paid, we may recover that payout from the runner's Stripe balance or future payouts.</li>
+      <li>Requested runs ("Ask for something") add a $0.25 price-lookup fee to the service fee. The requester's card is saved when the request is sent and held only once someone accepts it.</li>
       <li>Runners pay no RetailRun fees. Runners are responsible for any taxes that apply to tips or other amounts they receive.</li>
       <li>We may change our fees in the future. We'll tell you before a change applies to your orders.</li>
     </ul>
@@ -426,6 +429,7 @@ a{color:inherit}
       <li>Once items are bought, an order can't be cancelled in the app. If something went wrong (wrong item, missing item, wrong price), contact us with the order number. We review the order record and may refund the requester, in full or in part, to the original card.</li>
       <li>Orders are between people who know each other, and we expect most problems to be settled between you. We'll help, and our records of the order are what we use to decide.</li>
       <li>Please contact us before disputing a charge with your bank, so we can fix it faster.</li>
+      <li>When a charge is disputed, we send the bank our record of the order, including when it was placed, bought and handed over, the requester's confirmation, the runner's location at hand-over compared with the requester's, and the messages we sent. While a dispute is open, the accounts on that order may be paused. Filing a dispute for an order you received, or working with someone to fake an order, is fraud: we'll close the accounts involved, cancel their Run Points and rewards, and may report it.</li>
     </ul>
 
     <h2>7. Items you can't order</h2>
