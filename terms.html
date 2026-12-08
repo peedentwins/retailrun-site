@@ -273,6 +273,9 @@ a{color:inherit}
 }
 @media (max-width:480px){.nav .pill{display:none}.nav-link{margin-right:10px;font-size:13px}}
 @media (max-width:420px){.nav-name{display:none}}
+.nav-signin{font:600 13px/1 var(--body);color:var(--paper);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;flex:none}
+.nav-signin:hover{border-color:var(--go);color:var(--go)}
+@media (max-width:400px){.nav-link[href*="creators"]{display:none}}
 </style>
 
 <style>
@@ -336,7 +339,7 @@ a{color:inherit}
     <a class="nav-link" href="index.html#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
     <a class="nav-link" href="rewards.html">Rewards</a>
-    <div class="pill">Terms</div>
+    <a class="nav-signin" href="account/">Sign in</a>
   </div>
 </nav>
 

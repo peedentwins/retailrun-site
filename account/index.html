@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your account — RetailRun</title>
+<meta name="description" content="Sign in to link your Ronin wallet, see your boosts and claim your rewards.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0F;--ink-2:#101018;--ink-3:#171722;--paper:#F5F7FB;
+  --dim:rgba(245,247,251,.64);--faint:rgba(245,247,251,.36);--line:rgba(245,247,251,.12);
+  --go:#99d63a;--near:#2078fa;--warn:#F59E0B;--bad:#F25C54;
+  --display:'Archivo',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--near)}
+:focus-visible{outline:2px solid var(--near);outline-offset:3px;border-radius:6px}
+.hidden{display:none!important}
+.nav{position:sticky;top:0;z-index:5;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:600px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:10px}
+.nav-in a.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.mark{height:22px;width:auto}
+.nav-name{font-family:var(--display);font-variation-settings:'wdth' 100,'wght' 650;font-size:18px;letter-spacing:-.015em}
+.wm-a{color:var(--near)}.wm-b{color:var(--go)}
+.nav-spacer{flex:1}
+.nav-out{background:none;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:7px 12px;font:600 13px/1 var(--body);cursor:pointer}
+main{max-width:600px;margin:0 auto;padding:22px 18px 60px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:4px 0 8px}
+h1{font-family:var(--display);font-variation-settings:'wdth' 108,'wght' 800;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-family:var(--display);font-variation-settings:'wght' 750;font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 16px}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink-3);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--mono);color:var(--dim);flex:none}
+.num.done{background:var(--go);border-color:var(--go);color:#08140A}
+.badge{margin-left:auto;font:600 12px/1 var(--body);padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.badge.ok{color:var(--go);border-color:rgba(153,214,58,.45)}
+.badge.wait{color:var(--warn);border-color:rgba(245,158,11,.45)}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
+input[type=email],input[type=password],input[type=text]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px;font-family:var(--body)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--body);margin-top:12px}
+.btn-go{background:var(--go);color:#08140A}
+.btn-blue{background:var(--near);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
+.btn-bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:14px;margin:10px 0 0}
+.okmsg{color:var(--go);font-size:14px;margin:10px 0 0}
+.small{font-size:13.5px}.muted{color:var(--dim)}.faint{color:var(--faint)}
+.big{font-family:var(--display);font-variation-settings:'wdth' 104,'wght' 800;font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:2px 0}
+.big small{font:600 15px/1 var(--body);color:var(--dim);margin-left:6px;letter-spacing:0}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:16px}
+.stat span{font-size:12px;color:var(--dim)}
+.addr{font:500 13px/1.5 var(--mono);word-break:break-all;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 0}
+.howto{background:var(--ink-3);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.howto h3{margin:0 0 6px;font-size:15px}
+.howto ol{margin:0;padding-left:20px;color:var(--dim);font-size:14.5px}
+.howto ol li{margin:4px 0}
+.howto ol b{color:var(--paper)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{flex:1;min-width:0}
+.row .n b{display:block}
+.row .n span{font-size:13px;color:var(--dim)}
+.mult{font:700 15px/1 var(--mono);color:var(--go)}
+.mult.off{color:var(--faint)}
+.steps3{list-style:none;padding:0;margin:0}
+.steps3 li{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.steps3 li .t b{display:block}
+.steps3 li .t span{color:var(--dim);font-size:14px}
+.breakdown{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.breakdown td{padding:6px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+.breakdown td:last-child{text-align:right;color:var(--paper);font-family:var(--mono)}
+.note{background:rgba(32,120,250,.08);border:1px solid rgba(32,120,250,.3);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--dim);margin-top:12px}
+.warnbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.32);border-radius:12px;padding:12px 14px;font-size:14px;color:rgba(245,247,251,.8);margin-top:12px}
+details.danger{margin-top:22px;border:1px solid rgba(242,92,84,.3);border-radius:16px;padding:14px 16px;background:rgba(242,92,84,.04)}
+details.danger summary{cursor:pointer;font-weight:700;color:var(--bad);list-style:none}
+details.danger summary::-webkit-details-marker{display:none}
+.foot{max-width:600px;margin:0 auto;padding:10px 18px 40px;color:var(--faint);font-size:12.5px}
+.foot a{color:var(--dim)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--faint);border-top-color:var(--paper);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="../"><img class="mark" src="../logo-mark.png" alt="" width="31" height="22"><span class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></span></a>
+    <div class="nav-spacer"></div>
+    <button class="nav-out hidden" id="signout" type="button">Sign out</button>
+  </div>
+</nav>
+
+<main>
+  <p class="hidden faint" id="loading"><span class="spin"></span>Loading your account…</p>
+
+  <!-- ── Sign in ─────────────────────────────────────────────────────────── -->
+  <section id="signin" class="hidden">
+    <p class="eyebrow">Your account</p>
+    <h1>Sign in to RetailRun</h1>
+    <p class="sub">Use the same email and password you use in the app. Here you can link your Ronin wallet, see your boosts and claim your rewards.</p>
+    <form class="card" id="signin-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p class="err hidden" id="signin-err"></p>
+      <button class="btn btn-go" id="signin-btn" type="submit">Sign in</button>
+      <p class="small muted" style="margin:14px 0 0">Forgot your password? Email <a href="mailto:support@retailrun.app?subject=Password%20reset">support@retailrun.app</a> from the address on your account and we'll reset it.</p>
+    </form>
+    <p class="small muted">No account yet? You make one in the RetailRun app. <a href="../join.html">Get the app</a></p>
+  </section>
+
+  <!-- ── Signed in ───────────────────────────────────────────────────────── -->
+  <section id="dash" class="hidden">
+    <p class="eyebrow">Your account</p>
+    <h1 id="hello">Hi there</h1>
+    <p class="sub" id="who"></p>
+
+    <div class="card">
+      <h2>Three things you can do here</h2>
+      <ul class="steps3">
+        <li><span class="num" id="n1">1</span><span class="t"><b>Link your Ronin wallet</b><span>Proves the wallet is yours. Free, and it can't move anything.</span></span></li>
+        <li><span class="num" id="n2">2</span><span class="t"><b>See your boosts</b><span>NFTs and tokens in your wallet that raise your season rewards.</span></span></li>
+        <li><span class="num" id="n3">3</span><span class="t"><b>Claim your $RUN</b><span>When $RUN is live, claim what you've earned to your wallet.</span></span></li>
+      </ul>
+    </div>
+
+    <!-- Points -->
+    <div class="card" id="points-card">
+      <div class="card-h"><h2>Run Points</h2><span class="badge" id="tier-badge">—</span></div>
+      <p class="big" id="pts">—<small>points</small></p>
+      <div class="stats">
+        <div class="stat"><b id="runs">—</b><span>Runs done</span></div>
+        <div class="stat"><b id="season-name">—</b><span id="season-left">Season</span></div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">You earn points in the app for runs, orders and streaks. They never expire.</p>
+    </div>
+
+    <!-- Step 1: wallet -->
+    <div class="card" id="wallet-card">
+      <div class="card-h"><span class="num" id="w-num">1</span><h2>Your Ronin wallet</h2><span class="badge" id="w-badge">Not linked</span></div>
+
+      <div id="w-linked" class="hidden">
+        <p class="small muted" style="margin:0">Linked and verified. Your $RUN will be sent to this wallet.</p>
+        <div class="addr" id="w-addr"></div>
+        <button class="btn btn-ghost" id="w-change" type="button">Link a different wallet</button>
+      </div>
+
+      <div id="w-unlinked">
+        <p class="small muted" style="margin:0">Link the Ronin wallet you want your rewards sent to. You'll be asked to <b>connect</b>, then to <b>sign a message</b>. Signing is free, nothing goes on-chain, and it can't move any funds.</p>
+        <button class="btn btn-blue" id="w-connect" type="button">Connect Ronin Wallet</button>
+      </div>
+
+      <p class="err hidden" id="w-err"></p>
+      <p class="okmsg hidden" id="w-ok"></p>
+
+      <div class="howto hidden" id="w-help">
+        <h3>No Ronin Wallet in this browser</h3>
+        <ol>
+          <li><b>On a phone:</b> open the <b>Ronin Wallet</b> app, tap the <b>Browser</b> tab, and go to <b>retailrun.app/account</b>. Sign in there and tap Connect.</li>
+          <li><b>On a computer:</b> add the <b>Ronin Wallet</b> extension to Chrome, then reload this page.</li>
+        </ol>
+        <button class="btn btn-ghost" id="w-copy" type="button">Copy this page's link</button>
+      </div>
+    </div>
+
+    <!-- Step 2: boosts -->
+    <div class="card" id="boost-card">
+      <div class="card-h"><span class="num" id="b-num">2</span><h2>Your boosts</h2><span class="badge" id="b-badge">—</span></div>
+      <p class="small muted hidden" id="b-locked" style="margin:0">Link your wallet first (step 1), then your boosts show up here.</p>
+      <div id="b-list"></div>
+      <p class="err hidden" id="b-err"></p>
+      <button class="btn btn-ghost hidden" id="b-recheck" type="button">Check my wallet again</button>
+      <div class="note">Boosts multiply the $RUN you claim on this page. They don't change anything in the app. NFTs need to be held for a qualifying period before they count, so a borrowed NFT can't grab a boost.</div>
+    </div>
+
+    <!-- Step 3: claim -->
+    <div class="card" id="claim-card">
+      <div class="card-h"><span class="num" id="c-num">3</span><h2>Claim your $RUN</h2><span class="badge" id="c-badge">—</span></div>
+      <div id="c-body"></div>
+      <p class="err hidden" id="c-err"></p>
+    </div>
+
+    <details class="danger" id="del">
+      <summary>Delete my account</summary>
+      <p class="small muted">This can't be undone. Your profile, friends, circles, saved card, wallet link, reminders and Run Points are removed, and you're signed out everywhere. Records of past orders and payments are kept without your name, because the law requires it. Finish or cancel any order in progress first. Any season reward you haven't claimed is given up.</p>
+      <label for="del-pw">Your password</label>
+      <input id="del-pw" type="password" autocomplete="current-password">
+      <label for="del-word">Type DELETE to confirm</label>
+      <input id="del-word" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <p class="err hidden" id="del-err"></p>
+      <button class="btn btn-bad" id="del-btn" type="button">Delete my account</button>
+    </details>
+  </section>
+
+  <!-- ── Deleted ─────────────────────────────────────────────────────────── -->
+  <section id="deleted" class="hidden">
+    <h1>Your account is deleted</h1>
+    <p class="sub">Thanks for being part of RetailRun. You've been signed out everywhere. If you want to come back, you can make a new account in the app.</p>
+    <a class="btn btn-ghost" href="../">Back to retailrun.app</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <a href="../support.html">Help</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="mailto:support@retailrun.app">support@retailrun.app</a>
+  <p>Run Points have no cash value and can't be bought, sold or transferred. $RUN is a utility token for people who use RetailRun, not an investment, and has no guaranteed price. RetailRun never holds your keys and will never ask for your recovery phrase.</p>
+</footer>
+
+<script src="account.js"></script>
+</body>
+</html>

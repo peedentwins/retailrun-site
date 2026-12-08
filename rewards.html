@@ -263,6 +263,9 @@ a{color:inherit}
 }
 .nav-link{font:600 14px/1 var(--body);color:var(--dim);text-decoration:none;margin-right:16px;transition:.15s}
 .nav-link:hover{color:var(--paper)}
+.nav-signin{font:600 13px/1 var(--body);color:var(--paper);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;flex:none}
+.nav-signin:hover{border-color:var(--go);color:var(--go)}
+@media (max-width:400px){.nav-link[href*="creators"]{display:none}}
 </style>
 <style>
 /* rewards-page additions */
@@ -334,7 +337,7 @@ a{color:inherit}
     <div class="nav-spacer"></div>
     <a class="nav-link" href="index.html#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
-    <div class="pill">Beta — invite only</div>
+    <a class="nav-signin" href="account/">Sign in</a>
   </div>
 </nav>
 
@@ -451,7 +454,8 @@ a{color:inherit}
       <h2 class="h2">How points become $RUN</h2>
       <p class="band-sub">
         There's no big payout day. Once $RUN launches, you convert your settled points
-        whenever you choose. Here's how it works, in order.
+        whenever you choose, on your <a href="account/" style="color:var(--blue,#2078fa)">account page</a>
+        (sign in with your app email and password). Here's how it works, in order.
       </p>
     </div>
 
@@ -885,7 +889,7 @@ a{color:inherit}
   <div class="wrap">
     <div class="foot-in">
       <div>© 2026 <span class="wm-a">retail</span><span class="wm-b">run</span> — a Defient Co. product</div>
-      <div><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
+      <div><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="account/">Your account</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
     </div>
     <p class="disc">
       Run Points have no cash value and can't be bought, sold or transferred. $RUN is a

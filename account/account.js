@@ -1,0 +1,333 @@
+// RetailRun account page: sign in, link a Ronin wallet, see boosts, claim
+// season $RUN, delete the account. Same API and sign-in as the app.
+(function () {
+  'use strict';
+  var API = 'https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws';
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (e) {} }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function msg(id, text) { var n = $(id); n.textContent = text || ''; n.classList.toggle('hidden', !text); }
+  function fmt(n, d) { return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: d == null ? 2 : d }); }
+  function shortAddr(a) { a = String(a || '').replace(/^ronin:/, '0x'); return a.length > 14 ? a.slice(0, 8) + '…' + a.slice(-6) : a; }
+  function toHexAddr(a) { return String(a || '').replace(/^ronin:/i, '0x').toLowerCase(); }
+
+  // Same key as the order-link page, so someone who ordered there is already signed in.
+  var token = lsGet('rr_web_token');
+  var me = null, nft = null, seasonMe = null, season = null, chainId = null;
+
+  function req(path, opts) {
+    opts = opts || {};
+    var h = { 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    return fetch(API + path, { method: opts.method || 'GET', headers: h,
+      body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null;
+          try { d = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!r.ok) {
+            if (r.status === 401 && path !== '/v1/auth/login') { signOut(); }
+            var m = d && typeof d.detail === 'string' ? d.detail
+              : (r.status === 422 ? 'Please check what you entered.' : 'Something went wrong (' + r.status + '). Please try again.');
+            var e2 = new Error(m); e2.status = r.status; throw e2;
+          }
+          return d;
+        });
+      });
+  }
+
+  function view(which) {
+    ['loading', 'signin', 'dash', 'deleted'].forEach(function (id) { show(id, id === which); });
+    show('signout', which === 'dash');
+  }
+
+  function signOut() {
+    token = null; me = null; nft = null; seasonMe = null;
+    lsSet('rr_web_token', null);
+    view('signin');
+  }
+  $('signout').addEventListener('click', signOut);
+
+  // ── Sign in ───────────────────────────────────────────────────────────────
+  $('signin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('email').value.trim(), pw = $('password').value;
+    if (!email || !pw) { msg('signin-err', 'Enter your email and password.'); return; }
+    msg('signin-err', '');
+    $('signin-btn').disabled = true; $('signin-btn').textContent = 'Signing in…';
+    req('/v1/auth/login', { method: 'POST', body: { email: email, password: pw } })
+      .then(function (t) {
+        token = t.access_token; lsSet('rr_web_token', token);
+        $('password').value = '';
+        return load();
+      })
+      .catch(function (err) { msg('signin-err', err.message); })
+      .then(function () { $('signin-btn').disabled = false; $('signin-btn').textContent = 'Sign in'; });
+  });
+
+  // ── Load everything ─────────────────────────────────────────────────────────
+  function load() {
+    view('loading');
+    return req('/v1/auth/me').then(function (u) {
+      me = u;
+      $('hello').textContent = 'Hi, ' + String(u.display_name || '').split(' ')[0];
+      $('who').textContent = 'Signed in as ' + u.email;
+      view('dash');
+      loadPoints(); loadWallet(); loadSeason(); loadChain();
+    }).catch(function () { signOut(); });
+  }
+
+  function loadChain() {
+    req('/v1/payments/config').then(function (c) { chainId = c && c.chain_id; }).catch(function () {});
+  }
+
+  function loadPoints() {
+    req('/v1/points/me').then(function (p) {
+      clear($('pts')).appendChild(document.createTextNode(fmt(p.balance, 0)));
+      $('pts').appendChild(el('small', null, 'points'));
+      $('tier-badge').textContent = (p.tier || 'Starter') + ' tier';
+      $('runs').textContent = fmt(p.completed_runs, 0);
+    }).catch(function () {});
+    req('/v1/season/current').then(function (s) {
+      season = s;
+      $('season-name').textContent = s.label || ('Season ' + s.number);
+      if (s.ends_at) {
+        var days = Math.max(0, Math.ceil((new Date(s.ends_at) - Date.now()) / 86400000));
+        $('season-left').textContent = s.status === 'active' ? days + (days === 1 ? ' day left' : ' days left') : 'Closed';
+      }
+    }).catch(function () { $('season-name').textContent = '—'; });
+  }
+
+  // ── Step 1: wallet ───────────────────────────────────────────────────────────
+  function provider() {
+    if (window.ronin && window.ronin.provider) return window.ronin.provider;
+    if (window.ethereum) return window.ethereum;
+    return null;
+  }
+
+  function loadWallet() {
+    return req('/v1/nft/me').then(function (d) {
+      nft = d;
+      var linked = !!(d && d.wallet_verified && d.wallet);
+      show('w-linked', linked); show('w-unlinked', !linked);
+      $('w-badge').textContent = linked ? 'Verified ✓' : 'Not linked';
+      $('w-badge').className = 'badge' + (linked ? ' ok' : '');
+      $('w-num').className = 'num' + (linked ? ' done' : '');
+      $('n1').className = 'num' + (linked ? ' done' : '');
+      if (linked) $('w-addr').textContent = toHexAddr(d.wallet);
+      renderBoosts();
+      renderClaim();
+    }).catch(function (e) { msg('w-err', e.message); });
+  }
+
+  function walletErr(e) {
+    var m = String((e && e.message) || e || '');
+    if (e && (e.code === 4001 || /reject|denied|cancel/i.test(m))) return 'You cancelled in your wallet. Tap the button to try again.';
+    return m || 'Something went wrong with the wallet.';
+  }
+
+  function linkWallet() {
+    var p = provider();
+    msg('w-err', ''); msg('w-ok', '');
+    if (!p) { show('w-help', true); msg('w-err', 'No Ronin Wallet was found in this browser. See below for how to open this page in one.'); return; }
+    var btn = $('w-linked').classList.contains('hidden') ? $('w-connect') : $('w-change');
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Check your wallet…';
+    var addr;
+    p.request({ method: 'eth_requestAccounts' })
+      .then(function (accts) {
+        addr = accts && accts[0];
+        if (!addr) throw new Error('Your wallet did not share an address.');
+        return req('/v1/nft/wallet/challenge', { method: 'POST' });
+      })
+      .then(function (c) {
+        btn.textContent = 'Sign the message in your wallet…';
+        return p.request({ method: 'personal_sign', params: [c.message, addr] });
+      })
+      .then(function (sig) {
+        btn.textContent = 'Verifying…';
+        return req('/v1/nft/wallet/verify', { method: 'POST', body: { wallet: addr, signature: sig } });
+      })
+      .then(function () {
+        msg('w-ok', 'Wallet linked ✓ Checking it for boosts…');
+        return req('/v1/nft/verify', { method: 'POST' }).catch(function () {});
+      })
+      .then(function () { return loadWallet(); })
+      .then(function () { msg('w-ok', 'Wallet linked ✓'); })
+      .catch(function (e) { msg('w-err', walletErr(e)); })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  $('w-connect').addEventListener('click', linkWallet);
+  $('w-change').addEventListener('click', linkWallet);
+  $('w-copy').addEventListener('click', function () {
+    var b = this, url = 'https://retailrun.app/account/';
+    function done() { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = "Copy this page's link"; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { prompt('Copy this link:', url); });
+    else prompt('Copy this link:', url);
+  });
+
+  // ── Step 2: boosts ───────────────────────────────────────────────────────────
+  function boostRow(name, meta, mult, on) {
+    var r = el('div', 'row');
+    var n = el('div', 'n'); n.appendChild(el('b', null, name)); n.appendChild(el('span', null, meta));
+    r.appendChild(n);
+    r.appendChild(el('span', 'mult' + (on ? '' : ' off'), '×' + Number(mult || 1).toFixed(2).replace(/\.?0+$/, '')));
+    return r;
+  }
+
+  function renderBoosts() {
+    var list = clear($('b-list'));
+    var linked = !!(nft && nft.wallet_verified);
+    show('b-locked', !linked); show('b-recheck', linked);
+    $('b-num').className = 'num';
+    if (!linked) { $('b-badge').textContent = 'Link wallet first'; $('b-badge').className = 'badge'; return; }
+    var active = 0;
+    (nft.holdings || []).forEach(function (h) {
+      if (h.qualified) active += 1;
+      list.appendChild(boostRow(h.collection, h.balance + ' held · ' + (h.qualified ? 'boost active' : 'qualifying (needs to be held a while first)'), h.multiplier, h.qualified));
+    });
+    (nft.tokens || []).forEach(function (t) {
+      var meta;
+      if (!t.enabled) meta = fmt(t.balance) + ' held · boost coming soon';
+      else if (t.qualified) meta = fmt(t.balance) + ' held · boost active' + (t.next_threshold ? ' · hold ' + fmt(t.next_threshold, 0) + ' for ×' + t.next_multiplier : '');
+      else meta = fmt(t.balance) + ' held · hold ' + fmt(t.threshold, 0) + ' ' + t.symbol + ' to boost';
+      if (t.qualified) active += 1;
+      list.appendChild(boostRow(t.symbol === 'RUN' ? '$RUN' : t.name + ' (' + t.symbol + ')', meta, t.multiplier, t.qualified));
+    });
+    if (!list.firstChild) {
+      list.appendChild(el('p', 'small muted', 'Nothing in this wallet earns a boost yet. Holding Axies, Dash NFTs, or 1,000+ RON can boost your season rewards.'));
+    }
+    if (nft.tokens_error) msg('b-err', 'We couldn’t read your token balances just now. Try "Check my wallet again" in a minute.');
+    $('b-badge').textContent = active ? active + ' active' : 'None active';
+    $('b-badge').className = 'badge' + (active ? ' ok' : '');
+    $('b-num').className = 'num' + (active ? ' done' : '');
+    $('n2').className = 'num' + (active ? ' done' : '');
+  }
+  $('b-recheck').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.textContent = 'Checking the chain…'; msg('b-err', '');
+    req('/v1/nft/verify', { method: 'POST' })
+      .then(function () { return loadWallet(); })
+      .catch(function (e) { msg('b-err', e.message); })
+      .then(function () { b.disabled = false; b.textContent = 'Check my wallet again'; });
+  });
+
+  // ── Step 3: claim ────────────────────────────────────────────────────────────
+  function loadSeason() {
+    req('/v1/season/me').then(function (d) { seasonMe = d; renderClaim(); })
+      .catch(function () { seasonMe = null; renderClaim(); });
+  }
+
+  function badge(text, cls) { $('c-badge').textContent = text; $('c-badge').className = 'badge' + (cls ? ' ' + cls : ''); }
+
+  function renderClaim() {
+    var body = clear($('c-body'));
+    var s = seasonMe;
+    $('c-num').className = 'num'; $('n3').className = 'num';
+    if (!s || !s.snapshotted) {
+      badge('Not open yet');
+      body.appendChild(el('p', 'small muted', 'Claiming opens when $RUN goes live. Until then, keep earning Run Points in the app: they’re saved and never expire. Linking your wallet now means you’re ready the day it opens.'));
+      return;
+    }
+    var amt = s.run_allocation || 0;
+    var big = el('p', 'big'); big.appendChild(document.createTextNode(fmt(amt))); big.appendChild(el('small', null, '$RUN'));
+    body.appendChild(big);
+    body.appendChild(el('p', 'small muted', (s.label || ('Season ' + s.season)) + ' · how it was worked out:'));
+    var t = el('table', 'breakdown');
+    function line(k, v) { if (v == null) return; var tr = el('tr'); tr.appendChild(el('td', null, k)); tr.appendChild(el('td', null, v)); t.appendChild(tr); }
+    line('Run Points this season', fmt(s.raw_points, 0));
+    if (s.tier) line('Tier (' + s.tier + ')', '×' + (s.tier_weight || 1));
+    if (s.nft_multiplier && s.nft_multiplier !== 1) line('NFT boost', '×' + s.nft_multiplier);
+    if (s.genesis_boost && s.genesis_boost !== 1) line('Dash Genesis boost', '×' + s.genesis_boost);
+    if (s.stipend_points) line('Bonus points', '+' + fmt(s.stipend_points, 0));
+    if (s.set_bonus_points) line('Set bonus', '+' + fmt(s.set_bonus_points, 0));
+    line('Points after boosts', fmt(s.adjusted_points, 2));
+    line('$RUN', fmt(amt));
+    body.appendChild(t);
+
+    if (s.distribution_tx) {
+      badge('Claimed ✓', 'ok'); $('c-num').className = 'num done'; $('n3').className = 'num done';
+      body.appendChild(el('p', 'okmsg', 'Sent to your wallet' + (s.wallet ? ' ' + shortAddr(s.wallet) : '') + '.'));
+      body.appendChild(el('div', 'addr', 'Transaction ' + s.distribution_tx));
+      return;
+    }
+    if (!(nft && nft.wallet_verified)) {
+      badge('Link wallet first', 'wait');
+      body.appendChild(el('div', 'warnbox', 'Link your Ronin wallet in step 1 so we know where to send it.'));
+      return;
+    }
+    if (amt <= 0) { badge('Nothing to claim'); return; }
+    badge('Ready to claim', 'ok');
+    var btn = el('button', 'btn btn-go', 'Claim ' + fmt(amt) + ' $RUN');
+    btn.type = 'button';
+    btn.addEventListener('click', function () { claim(btn); });
+    body.appendChild(btn);
+    body.appendChild(el('div', 'warnbox', 'This is a real transaction on Ronin. Your wallet sends it, so you pay a small network fee in RON. It sends your $RUN to ' + shortAddr(nft.wallet) + '. RetailRun can’t reverse it and will never ask for your recovery phrase.'));
+  }
+
+  // claim(uint256 seasonId, uint256 amount, uint256 expiry, uint256 nonce, bytes signature)
+  var SELECTOR = '988f13a5';
+  function pad(hex) { hex = hex.replace(/^0x/, ''); while (hex.length < 64) hex = '0' + hex; return hex; }
+  function uint(dec) { return pad(BigInt(dec).toString(16)); }
+  function claimData(v) {
+    var sig = String(v.signature).replace(/^0x/, '');
+    var len = pad((sig.length / 2).toString(16));
+    var bodyHex = sig; while (bodyHex.length % 64 !== 0) bodyHex += '0';
+    return '0x' + SELECTOR + uint(v.season_id) + uint(v.amount_wei) + uint(v.expiry) + uint(v.nonce)
+      + pad((5 * 32).toString(16)) + len + bodyHex;
+  }
+
+  function claim(btn) {
+    var p = provider();
+    msg('c-err', '');
+    if (!p) { show('w-help', true); msg('c-err', 'Open this page in the Ronin Wallet app (or a browser with the Ronin Wallet extension) to claim. See step 1 for how.'); return; }
+    btn.disabled = true; btn.textContent = 'Getting your claim ready…';
+    var v, account;
+    req('/v1/season/claim')
+      .then(function (d) { v = d; return p.request({ method: 'eth_requestAccounts' }); })
+      .then(function (accts) {
+        account = accts && accts[0];
+        if (!account) throw new Error('Your wallet did not share an address.');
+        if (toHexAddr(account) !== toHexAddr(v.wallet)) {
+          throw new Error('Your wallet is on ' + shortAddr(account) + ', but this season’s $RUN goes to ' + shortAddr(v.wallet) + '. Switch to that account in your wallet and try again.');
+        }
+        var cid = v.chain_id || chainId;
+        if (!cid) return null;
+        return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + Number(cid).toString(16) }] }).catch(function () {});
+      })
+      .then(function () {
+        btn.textContent = 'Confirm in your wallet…';
+        return p.request({ method: 'eth_sendTransaction', params: [{ from: account, to: v.distributor, data: claimData(v), value: '0x0' }] });
+      })
+      .then(function (hash) {
+        btn.textContent = 'Recording…';
+        return req('/v1/season/claim/confirm', { method: 'POST', body: { tx_hash: hash } });
+      })
+      .then(function (d) { seasonMe = d; renderClaim(); })
+      .catch(function (e) {
+        var m = walletErr(e);
+        if (/already claimed/i.test(m)) m = 'This season has already been claimed by this wallet.';
+        else if (/insufficient funds|gas/i.test(m)) m = 'Your wallet needs a little RON to pay the network fee. Add some RON and try again.';
+        msg('c-err', m);
+        btn.disabled = false; btn.textContent = 'Try again';
+      });
+  }
+
+  // ── Delete account ───────────────────────────────────────────────────────────
+  $('del-btn').addEventListener('click', function () {
+    var pw = $('del-pw').value, word = $('del-word').value.trim().toUpperCase();
+    if (!pw) { msg('del-err', 'Enter your password.'); return; }
+    if (word !== 'DELETE') { msg('del-err', 'Type DELETE to confirm.'); return; }
+    var b = this; b.disabled = true; b.textContent = 'Deleting…'; msg('del-err', '');
+    req('/v1/auth/delete-account', { method: 'POST', body: { password: pw, confirm: 'DELETE' } })
+      .then(function () { token = null; lsSet('rr_web_token', null); view('deleted'); })
+      .catch(function (e) { msg('del-err', e.message); b.disabled = false; b.textContent = 'Delete my account'; });
+  });
+
+  // Open the delete section straight away when arriving from /delete-account.
+  if (/[#&?]delete\b/.test(location.hash + location.search)) $('del').open = true;
+
+  if (token) load(); else view('signin');
+})();
