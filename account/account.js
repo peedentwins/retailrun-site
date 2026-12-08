@@ -2,6 +2,9 @@
 // season $RUN, delete the account. Same API and sign-in as the app.
 (function () {
   'use strict';
+  // AUDIT FIX (Dec 2026): never run inside someone else's frame, so another
+  // site can't overlay this page and trick a click.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; return; }
   var API = 'https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws';
   var $ = function (id) { return document.getElementById(id); };
   function show(id, on) { $(id).classList.toggle('hidden', !on); }

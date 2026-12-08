@@ -169,6 +169,13 @@ a{color:var(--blue)}
     var p = provider();
     var message = msgInput.value.trim();
     if (!message) { status.textContent = 'Paste the message first.'; return; }
+    // AUDIT FIX (Dec 2026): this page only ever signs RetailRun's own wallet
+    // check. It refuses any other text, so a link can't use retailrun.app to
+    // get you to sign something for another site.
+    if (!/^RetailRun wallet verification\n[\s\S]{0,600}\nNonce: [0-9a-f]{32}$/.test(message)) {
+      status.textContent = 'This isn\u2019t a RetailRun wallet check, so it won\u2019t be signed. Only sign messages that come from the RetailRun app or retailrun.app/account.';
+      return;
+    }
     if (!p) { noWallet.classList.remove('hide'); status.textContent = 'No wallet found in this browser.'; return; }
 
     signBtn.disabled = true;

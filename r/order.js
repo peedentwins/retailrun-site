@@ -3,6 +3,9 @@
 // runner's payout work exactly the same way.
 (function () {
   'use strict';
+  // AUDIT FIX (Dec 2026): never run inside someone else's frame, so another
+  // site can't overlay this page and trick a click.
+  if (window.top !== window.self) { document.documentElement.style.display = 'none'; return; }
   var API = 'https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws';
   var $ = function (id) { return document.getElementById(id); };
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
@@ -334,7 +337,8 @@
     if (isAndroid) {
       $('app-android').textContent = 'RetailRun for Android is on the way. Your points and orders are already saved to your account.';
     } else if (run.download_url) {
-      var a = $('app-get'); a.href = run.download_url; show('app-get', true);
+      var a = $('app-get');
+      if (/^https:\/\//i.test(String(run.download_url))) { a.href = run.download_url; show('app-get', true); }
       a.addEventListener('click', function () { ev('download_click'); });
     } else {
       show('app-invite', true);
