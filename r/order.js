@@ -117,7 +117,7 @@
   each('#tips button', function (b) {
     b.addEventListener('click', function () {
       tip = Number(b.getAttribute('data-t'));
-      each('#tips button', function (x) { x.classList.toggle('on', x === b); });
+      each('#tips button', function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       requote();
     });
   });

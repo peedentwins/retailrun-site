@@ -16,13 +16,13 @@
 :root{
   --ink:#0A0A0F;--ink-2:#101018;--ink-3:#171722;--paper:#F5F7FB;
   --dim:rgba(245,247,251,.64);--faint:rgba(245,247,251,.36);--line:rgba(245,247,251,.12);
-  --go:#99d63a;--near:#2078fa;--warn:#F59E0B;--bad:#F25C54;
+  --go:#99d63a;--near:#2078fa;--near-text:#4A92FF;--warn:#F59E0B;--bad:#F25C54;
   --display:'Archivo',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:var(--near)}
+a{color:var(--near-text)}
 :focus-visible{outline:2px solid var(--near);outline-offset:3px;border-radius:6px}
 .hidden{display:none!important}
 .nav{position:sticky;top:0;z-index:5;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -49,13 +49,13 @@ label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
 input[type=email],input[type=password],input[type=text]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px;font-family:var(--body)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--body);margin-top:12px}
 .btn-go{background:var(--go);color:#08140A}
-.btn-blue{background:var(--near);color:#fff}
+.btn-blue{background:#1A66E0;color:#fff}
 .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
 .btn-bad{background:var(--bad);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
 .err{color:var(--bad);font-size:14px;margin:10px 0 0}
 .okmsg{color:var(--go);font-size:14px;margin:10px 0 0}
-.small{font-size:13.5px}.muted{color:var(--dim)}.faint{color:var(--faint)}
+.small{font-size:13.5px}.muted{color:var(--dim)}.faint{color:var(--dim)}
 .big{font-family:var(--display);font-variation-settings:'wdth' 104,'wght' 800;font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:2px 0}
 .big small{font:600 15px/1 var(--body);color:var(--dim);margin-left:6px;letter-spacing:0}
 .stats{display:flex;gap:8px;margin-top:12px}
@@ -74,7 +74,7 @@ input[type=email],input[type=password],input[type=text]{width:100%;background:va
 .row .n b{display:block}
 .row .n span{font-size:13px;color:var(--dim)}
 .mult{font:700 15px/1 var(--mono);color:var(--go)}
-.mult.off{color:var(--faint)}
+.mult.off{color:var(--dim)}
 .steps3{list-style:none;padding:0;margin:0}
 .steps3 li{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
 .steps3 li .t b{display:block}
@@ -87,13 +87,16 @@ input[type=email],input[type=password],input[type=text]{width:100%;background:va
 details.danger{margin-top:22px;border:1px solid rgba(242,92,84,.3);border-radius:16px;padding:14px 16px;background:rgba(242,92,84,.04)}
 details.danger summary{cursor:pointer;font-weight:700;color:var(--bad);list-style:none}
 details.danger summary::-webkit-details-marker{display:none}
-.foot{max-width:600px;margin:0 auto;padding:10px 18px 40px;color:var(--faint);font-size:12.5px}
+.foot{max-width:600px;margin:0 auto;padding:10px 18px 40px;color:var(--dim);font-size:12.5px}
 .foot a{color:var(--dim)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--faint);border-top-color:var(--paper);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav class="nav">
   <div class="nav-in">
     <a class="brand" href="../"><img class="mark" src="../logo-mark.png" alt="" width="31" height="22"><span class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></span></a>
@@ -102,7 +105,7 @@ details.danger summary::-webkit-details-marker{display:none}
   </div>
 </nav>
 
-<main>
+<main id="main" tabindex="-1">
   <p class="hidden faint" id="loading"><span class="spin"></span>Loading your account…</p>
 
   <!-- ── Sign in ─────────────────────────────────────────────────────────── -->
@@ -115,7 +118,7 @@ details.danger summary::-webkit-details-marker{display:none}
       <input id="email" type="email" autocomplete="email" inputmode="email" required>
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
-      <p class="err hidden" id="signin-err"></p>
+      <p class="err hidden" role="alert" id="signin-err"></p>
       <button class="btn btn-go" id="signin-btn" type="submit">Sign in</button>
       <p class="small muted" style="margin:14px 0 0">Forgot your password? Email <a href="mailto:support@retailrun.app?subject=Password%20reset">support@retailrun.app</a> from the address on your account and we'll reset it.</p>
     </form>
@@ -163,8 +166,8 @@ details.danger summary::-webkit-details-marker{display:none}
         <button class="btn btn-blue" id="w-connect" type="button">Connect Ronin Wallet</button>
       </div>
 
-      <p class="err hidden" id="w-err"></p>
-      <p class="okmsg hidden" id="w-ok"></p>
+      <p class="err hidden" role="alert" id="w-err"></p>
+      <p class="okmsg hidden" role="status" id="w-ok"></p>
 
       <div class="howto hidden" id="w-help">
         <h3>No Ronin Wallet in this browser</h3>
@@ -181,7 +184,7 @@ details.danger summary::-webkit-details-marker{display:none}
       <div class="card-h"><span class="num" id="b-num">2</span><h2>Your boosts</h2><span class="badge" id="b-badge">—</span></div>
       <p class="small muted hidden" id="b-locked" style="margin:0">Link your wallet first (step 1), then your boosts show up here.</p>
       <div id="b-list"></div>
-      <p class="err hidden" id="b-err"></p>
+      <p class="err hidden" role="alert" id="b-err"></p>
       <button class="btn btn-ghost hidden" id="b-recheck" type="button">Check my wallet again</button>
       <div class="note">Boosts multiply the $RUN you claim on this page. They don't change anything in the app. NFTs need to be held for a qualifying period before they count, so a borrowed NFT can't grab a boost.</div>
     </div>
@@ -190,7 +193,7 @@ details.danger summary::-webkit-details-marker{display:none}
     <div class="card" id="claim-card">
       <div class="card-h"><span class="num" id="c-num">3</span><h2>Claim your $RUN</h2><span class="badge" id="c-badge">—</span></div>
       <div id="c-body"></div>
-      <p class="err hidden" id="c-err"></p>
+      <p class="err hidden" role="alert" id="c-err"></p>
     </div>
 
     <details class="danger" id="del">
@@ -200,7 +203,7 @@ details.danger summary::-webkit-details-marker{display:none}
       <input id="del-pw" type="password" autocomplete="current-password">
       <label for="del-word">Type DELETE to confirm</label>
       <input id="del-word" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      <p class="err hidden" id="del-err"></p>
+      <p class="err hidden" role="alert" id="del-err"></p>
       <button class="btn btn-bad" id="del-btn" type="button">Delete my account</button>
     </details>
   </section>
@@ -214,7 +217,7 @@ details.danger summary::-webkit-details-marker{display:none}
 </main>
 
 <footer class="foot">
-  <a href="../support.html">Help</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="mailto:support@retailrun.app">support@retailrun.app</a>
+  <a href="../support.html">Help</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../accessibility.html">Accessibility</a> · <a href="mailto:support@retailrun.app">support@retailrun.app</a>
   <p>Run Points have no cash value and can't be bought, sold or transferred. $RUN is a utility token for people who use RetailRun, not an investment, and has no guaranteed price. RetailRun never holds your keys and will never ask for your recovery phrase.</p>
 </footer>
 
