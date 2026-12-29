@@ -384,6 +384,7 @@ a{color:inherit}
       <tr><td>Store alerts (optional)</td><td>Only if you turn on Store alerts in Profile and allow location “Always”: your iPhone watches for you arriving at up to 19 stores near you, from RetailRun and from Apple Maps, and refreshes that list when you've moved about a mile. This check happens on your phone; arriving at a store is not sent to us and no history is kept. When you arrive and stay a couple of minutes, your phone shows a reminder. Nothing is shared with anyone unless you then choose to start a run, and an Apple Maps store is saved to RetailRun only if you tap its alert.</td><td>To remind you to offer a run when you're at a store. Quiet from 9pm to 7am, at most once per store every 3 hours. Turn it off in Profile or in your phone's settings.</td></tr>
       <tr><td>Nearby stores from Apple Maps</td><td>When you start a run, the app asks Apple Maps (on your phone) for stores near you. If you pick one, we save that store's name, address and location so others can order from it.</td><td>To let you start a run at any store, not just ones already in RetailRun.</td></tr>
       <tr><td>Store search</td><td>What you type in the store search box on Start a run, such as “Starbucks Perris”.</td><td>To find the store, both in Apple Maps (searched on your phone) and in RetailRun. We don't keep your searches. A store found this way is saved to RetailRun only if you pick it.</td></tr>
+      <tr><td>Website chat (optional)</td><td>If you use the “Ask RetailRun” chat on our website: your messages, the replies, and an email address if you choose to leave one. Your browser keeps a private key to the chat so you can come back to it; we don't use cookies or trackers for it. A hashed (scrambled) version of your IP address is kept to stop abuse.</td><td>To answer your questions with our AI helper, and when it needs a person, to pass the chat to the founders in our private Discord channel so they can reply here or by email. Chats are deleted 90 days after the last message.</td></tr>
       <tr><td>Discord community (optional)</td><td>If you join the RetailRun Discord server: our helper bot reads messages posted in the server's channels. It keeps a short record of what it passes to the founders and of moderation actions (your Discord user ID, a summary or excerpt of the message, and the action taken). Your Discord account itself is covered by Discord's privacy policy.</td><td>To answer questions, remove scams and spam, and make sure a person follows up on anything about money, accounts or safety. The bot never DMs you first and never asks for passwords, card numbers or wallet recovery words.</td></tr>
       <tr><td>Order links</td><td>When you open a runner's order link in a browser, we record that it was opened, the type of device (iPhone, Android or computer), and the steps that followed, such as starting an order, signing up, ordering, or tapping to get the app. These steps are tied together by a random ID saved in your browser; we don't record your phone number from the link. If you sign in, the steps are linked to your account. If you choose to share your location for a drop-off, it's saved the same way as location in the app.</td><td>To take your order without the app, and to understand which links lead to orders and new members.</td></tr>
       <tr><td>Card fingerprint</td><td>A code from Stripe that identifies a card without revealing its number, plus its brand and last 4 digits.</td><td>To spot one card being used across several accounts, which is a sign of payment fraud.</td></tr>
@@ -406,7 +407,7 @@ a{color:inherit}
       <li><b>Stripe</b> processes card payments and runner payouts.</li>
       <li><b>Amazon Web Services</b> hosts our servers and database in the United States.</li>
       <li><b>Expo</b> delivers push notifications to your phone.</li>
-      <li><b>Anthropic</b> reads menu and receipt photos to extract item names and prices, and powers our Discord helper's answers. It doesn't use this information to train its models.</li>
+      <li><b>Anthropic</b> reads menu and receipt photos to extract item names and prices, and powers the answers of our Discord helper and website chat. It doesn't use this information to train its models.</li>
       <li><b>Discord</b> hosts our community server, if you choose to join it.</li>
       <li><b>WalletConnect (Reown) and Sky Mavis (Ronin)</b> connect your crypto wallet and carry blockchain requests, if you use crypto features.</li>
       <li><b>Legal reasons.</b> When required by law, or to protect people, prevent fraud or enforce our terms.</li>
@@ -465,5 +466,6 @@ a{color:inherit}
   </div>
 </footer>
 
+<script src="/chat.js" defer></script>
 </body>
 </html>
