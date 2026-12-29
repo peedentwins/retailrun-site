@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your account — RetailRun</title>
-<meta name="description" content="Sign in to link your Ronin wallet, see your boosts and claim your rewards.">
+<meta name="description" content="Sign in to set up runner payouts, link your Ronin wallet, see your boosts and claim your rewards.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -112,7 +112,7 @@ details.danger summary::-webkit-details-marker{display:none}
   <section id="signin" class="hidden">
     <p class="eyebrow">Your account</p>
     <h1>Sign in to RetailRun</h1>
-    <p class="sub">Use the same email and password you use in the app. Here you can link your Ronin wallet, see your boosts and claim your rewards.</p>
+    <p class="sub">Use the same email and password you use in the app. Here you can set up runner payouts, link your Ronin wallet, see your boosts and claim your rewards.</p>
     <form class="card" id="signin-form" novalidate>
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="email" inputmode="email" required>
@@ -132,7 +132,7 @@ details.danger summary::-webkit-details-marker{display:none}
     <p class="sub" id="who"></p>
 
     <div class="card">
-      <h2>Three things you can do here</h2>
+      <h2>Your rewards in three steps</h2>
       <ul class="steps3">
         <li><span class="num" id="n1">1</span><span class="t"><b>Link your Ronin wallet</b><span>Proves the wallet is yours. Free, and it can't move anything.</span></span></li>
         <li><span class="num" id="n2">2</span><span class="t"><b>See your boosts</b><span>NFTs and tokens in your wallet that raise your season rewards.</span></span></li>
@@ -149,6 +149,32 @@ details.danger summary::-webkit-details-marker{display:none}
         <div class="stat"><b id="season-name">—</b><span id="season-left">Season</span></div>
       </div>
       <p class="small muted" style="margin:12px 0 0">You earn points in the app for runs, orders and streaks. They never expire.</p>
+    </div>
+
+    <!-- Getting paid (runners) -->
+    <div class="card" id="payout-card">
+      <div class="card-h"><h2>Getting paid</h2><span class="badge" id="p-badge">—</span></div>
+
+      <p class="small muted hidden" id="p-loading" style="margin:0"><span class="spin"></span>Checking your payout setup…</p>
+
+      <div id="p-ready" class="hidden">
+        <p class="okmsg" style="margin:0 0 6px">Bank account connected ✓</p>
+        <p class="small muted" style="margin:0">You're paid (reimbursement plus 100% of tips) when the person confirms they got their order, or automatically 24 hours after drop-off. Your first 5 payouts are held 7 days, to protect everyone. Stripe holds your bank details; RetailRun never sees them.</p>
+      </div>
+
+      <div id="p-review" class="hidden">
+        <p class="small muted" style="margin:0">Almost there. Stripe is still reviewing your details. This usually takes a few minutes, occasionally a day or two. If Stripe asked you for anything else, finish it here.</p>
+        <button class="btn btn-ghost" id="p-continue" type="button">Continue on Stripe</button>
+      </div>
+
+      <div id="p-none" class="hidden">
+        <p class="small muted" style="margin:0">Only runners need this, and you can do it later: run first, and your money waits safely until your bank is connected. Ordering never needs it.</p>
+        <p class="small muted" style="margin:8px 0 0">Takes about 3 minutes on Stripe's secure page: your name, birthday, address, the last 4 of your SSN and your bank. The law requires this for anyone who receives money. RetailRun never sees those details.</p>
+        <button class="btn btn-go" id="p-start" type="button">Connect my bank account</button>
+      </div>
+
+      <p class="err hidden" role="alert" id="p-err"></p>
+      <button class="btn btn-ghost hidden" id="p-recheck" type="button">Already finished? Check again</button>
     </div>
 
     <!-- Step 1: wallet -->

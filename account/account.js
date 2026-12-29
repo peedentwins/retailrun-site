@@ -79,7 +79,7 @@
       $('hello').textContent = 'Hi, ' + String(u.display_name || '').split(' ')[0];
       $('who').textContent = 'Signed in as ' + u.email;
       view('dash');
-      loadPoints(); loadWallet(); loadSeason(); loadChain();
+      loadPoints(); loadPayouts(); loadWallet(); loadSeason(); loadChain();
     }).catch(function () { signOut(); });
   }
 
@@ -103,6 +103,50 @@
       }
     }).catch(function () { $('season-name').textContent = '—'; });
   }
+
+  // ── Getting paid (runner payouts through Stripe) ───────────────────────────
+  // Same endpoints as the app's Profile. Checking the status also sends any
+  // payout that was waiting on setup, so finishing here pays out right away.
+  function payoutState(which) {
+    ['p-loading', 'p-ready', 'p-review', 'p-none'].forEach(function (id) { show(id, id === which); });
+    show('p-recheck', which === 'p-none' || which === 'p-review');
+  }
+
+  function loadPayouts() {
+    payoutState('p-loading'); msg('p-err', '');
+    $('p-badge').textContent = '—'; $('p-badge').className = 'badge';
+    return req('/v1/payments/connect/status').then(function (s) {
+      if (s && s.payouts_enabled) {
+        payoutState('p-ready'); $('p-badge').textContent = 'Ready ✓'; $('p-badge').className = 'badge ok';
+      } else if (s && s.onboarded) {
+        payoutState('p-review'); $('p-badge').textContent = 'In review'; $('p-badge').className = 'badge wait';
+      } else {
+        payoutState('p-none'); $('p-badge').textContent = 'Not set up';
+      }
+    }).catch(function (e) {
+      payoutState('p-none'); $('p-badge').textContent = 'Not set up';
+      msg('p-err', e.status === 503 ? 'Payouts aren’t switched on yet. Please try again later.' : e.message);
+    });
+  }
+
+  function openStripe(btn) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Opening Stripe…'; msg('p-err', '');
+    req('/v1/payments/connect/onboard', { method: 'POST' })
+      .then(function (d) {
+        if (!d || !d.onboarding_url || !/^https:\/\/connect\.stripe\.com\//.test(d.onboarding_url)) {
+          throw new Error('We couldn’t open Stripe just now. Please try again.');
+        }
+        location.href = d.onboarding_url; // Stripe sends them back to retailrun.app/payouts/
+      })
+      .catch(function (e) { msg('p-err', e.message); btn.disabled = false; btn.textContent = label; });
+  }
+  $('p-start').addEventListener('click', function () { openStripe(this); });
+  $('p-continue').addEventListener('click', function () { openStripe(this); });
+  $('p-recheck').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    loadPayouts().then(function () { b.disabled = false; });
+  });
 
   // ── Step 1: wallet ───────────────────────────────────────────────────────────
   function provider() {
