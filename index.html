@@ -282,7 +282,32 @@ a{color:inherit}
 .signup .btn{flex:0 0 auto}
 .nav-signin{font:600 13px/1 var(--body);color:var(--paper);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;flex:none}
 .nav-signin:hover{border-color:var(--go);color:var(--go)}
-@media (max-width:400px){.nav-link[href*="creators"]{display:none}}
+.nav-link{white-space:nowrap}
+/* Phones: keep Creators and Ronin partners in the nav (they're the asks), drop the rest */
+@media (max-width:620px){.nav-link[href="#features"]{display:none}}
+@media (max-width:520px){.nav-link[href*="rewards"]{display:none}}
+@media (max-width:340px){.nav-link[href*="creators"]{display:none}}
+@media (max-width:390px){.nav-link{margin-right:8px;font-size:12.5px}.nav-signin{padding-left:10px;padding-right:10px}.nav-in{gap:8px}}
+/* Grow with RetailRun: Ronin games + creators */
+.grow{display:grid;grid-template-columns:1fr;gap:18px}
+.grow-p{position:relative;border:1px solid var(--line);border-radius:22px;padding:28px;background:var(--ink-2);display:flex;flex-direction:column}
+.grow-p.ronin{border-color:rgba(32,120,250,.38);background:linear-gradient(180deg,rgba(32,120,250,.10),rgba(32,120,250,0) 60%),var(--ink-2)}
+.grow-p.creator{border-color:rgba(153,214,58,.32)}
+.grow-who{font:700 13px/1 var(--body);color:var(--near-text,#6ea8ff);margin:0 0 12px}
+.grow-p.creator .grow-who{color:var(--go)}
+.grow-t{font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+.grow-b{color:var(--dim);font-size:16px;margin:0 0 16px;max-width:52ch}
+.grow-list{list-style:none;margin:0 0 20px;padding:0}
+.grow-list li{position:relative;padding:7px 0 7px 26px;color:var(--paper);font-size:15px;border-top:1px solid var(--line)}
+.grow-list li:first-child{border-top:0}
+.grow-list li::before{content:'✓';position:absolute;left:2px;top:7px;color:var(--go);font-weight:800}
+.live{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.live span{font:600 13px/1 var(--body);padding:8px 11px;border-radius:999px;border:1px solid rgba(32,120,250,.38);color:var(--paper);background:rgba(32,120,250,.10)}
+.live span b{color:var(--go);font-weight:700;margin-left:4px}
+.live .next{border-style:dashed;color:var(--dim);background:none}
+.grow-cta{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.grow-cta .btn{margin:0}
+@media (min-width:900px){.grow{grid-template-columns:1.15fr 1fr}}
 .skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -297,6 +322,7 @@ a{color:inherit}
     <div class="nav-spacer"></div>
     <a class="nav-link" href="#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
+    <a class="nav-link" href="partners.html">Ronin partners</a>
     <a class="nav-link" href="rewards.html">Rewards</a>
     <a class="nav-signin" href="account/">Sign in</a>
   </div>
@@ -446,6 +472,60 @@ a{color:inherit}
         they want and pay in their browser, no app needed. Their Run Points are saved from the
         first order, and they get a bonus the first time they sign in to the app.
       </p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="band" id="grow">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">Grow with RetailRun</h2>
+      <p class="band-sub">
+        Two ways to grow with us: bring your game's players, or bring your friends and followers.
+      </p>
+    </div>
+    <div class="grow">
+      <div class="grow-p ronin">
+        <p class="grow-who">For games and communities on Ronin</p>
+        <h3 class="grow-t">Your players hold your assets. Let them earn with them.</h3>
+        <p class="grow-b">
+          Partner with RetailRun and holding your game's NFTs boosts the Run Points your
+          players earn on everyday runs for friends. We read balances on-chain from the
+          contract you already deployed, so there's nothing to build or integrate.
+        </p>
+        <ul class="grow-list">
+          <li>A reason to hold your assets, every week, off-screen</li>
+          <li>Your collection listed where players see their boosts</li>
+          <li>Announced to our community and Discord when it goes live</li>
+        </ul>
+        <p class="grow-who" style="margin:0 0 8px;color:var(--dim)">Boosting on RetailRun today</p>
+        <div class="live" id="live-partners">
+          <span>Axie Infinity</span>
+          <span class="next">Your game next</span>
+        </div>
+        <div class="grow-cta">
+          <a class="btn btn-go" href="partners.html#apply">Partner your game</a>
+          <a class="btn btn-ghost" href="partners.html">How partnerships work</a>
+        </div>
+      </div>
+      <div class="grow-p creator">
+        <p class="grow-who">For creators and early adopters</p>
+        <h3 class="grow-t">Bring your people. Earn more for it.</h3>
+        <p class="grow-b">
+          Get your own creator code and earn more than a regular referral for everyone who
+          joins with it and gets going.
+        </p>
+        <ul class="grow-list">
+          <li>750 Run Points per active person (a regular referral earns 500)</li>
+          <li>Points every time they order, for their first 90 days</li>
+          <li>Creator Pro and Creator Elite rewards as your people grow</li>
+        </ul>
+        <div class="grow-cta">
+          <a class="btn btn-go" href="creators.html">See the Creator Program</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -701,6 +781,7 @@ a{color:inherit}
         complete three runs, and the multiplier applies to your season — our thank-you
         to the community that got us here. It runs until Dash Genesis launches.
       </p>
+      <p class="axie-b" style="margin-top:10px"><a href="partners.html" style="color:var(--go);font-weight:600">Run a Ronin game? Give your players a boost too.</a></p>
     </div>
   </div>
 </section>
@@ -726,7 +807,7 @@ a{color:inherit}
   <div class="wrap">
     <div class="foot-in">
       <div>© 2026 <span class="wm-a">retail</span><span class="wm-b">run</span> — a Defient Co. product</div>
-      <div><a href="rewards.html">Rewards</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="business/">For business</a> &nbsp;·&nbsp; <a href="account/">Your account</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="beta.html">Beta</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="accessibility.html">Accessibility</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
+      <div><a href="rewards.html">Rewards</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="partners.html">Ronin partners</a> &nbsp;·&nbsp; <a href="business/">For business</a> &nbsp;·&nbsp; <a href="account/">Your account</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="beta.html">Beta</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="accessibility.html">Accessibility</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
     </div>
     <p class="disc">
       Run Points have no cash value and can't be bought, sold or transferred. $RUN is a
@@ -740,6 +821,7 @@ a{color:inherit}
   </div>
 </footer>
 
+<script src="/partners.js" defer></script>
 <script src="/chat.js" defer></script>
 </body>
 </html>

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Partner with RetailRun — boost your community</title>
-<meta name="description" content="Bring your NFT community a real-world use: holders get a boost on what they earn running errands for their circle. Apply to become a RetailRun partner collection.">
+<title>Partner your Ronin game with RetailRun</title>
+<meta name="description" content="Ronin games and communities: partner with RetailRun so holding your NFTs boosts the rewards your players earn on everyday runs for friends. Nothing to build.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="Partner with RetailRun">
-<meta property="og:description" content="Give your NFT holders a real-world reason to hold: a boost on the $RUN they earn.">
+<meta property="og:title" content="Partner your Ronin game with RetailRun">
+<meta property="og:description" content="Give your players a real-world reason to hold your game's assets: a boost on the Run Points they earn every week.">
 <meta property="og:image" content="logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,7 +252,11 @@ a{color:inherit}
 @media (max-width:420px){.nav-name{display:none}}
 .nav-signin{font:600 13px/1 var(--body);color:var(--paper);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;flex:none}
 .nav-signin:hover{border-color:var(--go);color:var(--go)}
-@media (max-width:400px){.nav-link[href*="creators"]{display:none}}
+.nav-link{white-space:nowrap}
+@media (max-width:620px){.nav-link[href*="features"]{display:none}}
+@media (max-width:520px){.nav-link[href*="rewards"]{display:none}}
+@media (max-width:340px){.nav-link[href*="creators"]{display:none}}
+@media (max-width:390px){.nav-link{margin-right:8px;font-size:12.5px}.nav-signin{padding-left:10px;padding-right:10px}.nav-in{gap:8px}}
 .skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -304,6 +308,16 @@ a{color:inherit}
 .req{color:var(--go)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 .crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:26px}
+.live{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.live span{font:600 13px/1 var(--body);padding:8px 11px;border-radius:999px;border:1px solid rgba(32,120,250,.38);color:var(--paper);background:rgba(32,120,250,.10)}
+.live span b{color:var(--go);font-weight:700;margin-left:4px}
+.live .next{border-style:dashed;color:var(--dim);background:none}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.hero-cta .btn{margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{border:1px solid rgba(153,214,58,.4);border-radius:16px;padding:22px;background:rgba(153,214,58,.06)}
+.err{color:#F25C54;font-size:14px;margin:10px 0 0}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -317,6 +331,7 @@ a{color:inherit}
     <div class="nav-spacer"></div>
     <a class="nav-link" href="index.html#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
+    <a class="nav-link" href="partners.html" aria-current="page" style="color:var(--paper)">Ronin partners</a>
     <a class="nav-link" href="rewards.html">Rewards</a>
     <a class="nav-signin" href="account/">Sign in</a>
   </div>
@@ -325,47 +340,92 @@ a{color:inherit}
 <header id="main" tabindex="-1" class="hero" style="padding-bottom:clamp(36px,5vw,60px)">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Partner collections</p>
-      <h1 class="h1">Give your holders<br><em>something to do on a Tuesday.</em></h1>
+      <p class="eyebrow">For Ronin games and communities</p>
+      <h1 class="h1">Give your players<br><em>a reason to hold, every week.</em></h1>
       <p class="lede">
-        Most NFTs ask people to hold and wait. RetailRun gives your community a
-        reason to use theirs in the ordinary course of a week — and earn more
-        rewards for doing it.
+        RetailRun is how friends pick things up for each other on the way. Partner with us and
+        holding your game's NFTs boosts the Run Points your players earn on those everyday runs,
+        so your assets matter off-screen too.
       </p>
+      <div class="hero-cta">
+        <a class="btn btn-go" href="#apply">Apply to partner</a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="note" style="margin:0 0 8px">Boosting on RetailRun today</p>
+      <div class="live" id="live-partners">
+        <span>Axie Infinity</span>
+        <span class="next">Your game next</span>
+      </div>
     </div>
   </div>
 </header>
 
 <hr class="rule">
 
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="band-head">
+      <h2 class="h2">How it works for your players</h2>
+      <p class="band-sub">
+        We register your collection's Ronin contract. Your players don't do anything new
+        beyond linking the wallet they already use.
+      </p>
+    </div>
+    <div class="formula">
+      <div class="frow">
+        <div class="fnum">01</div>
+        <div class="ftext"><b>They link their Ronin wallet in RetailRun.</b> A free signature proves it's theirs. Nothing goes on-chain and no funds can move.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">02</div>
+        <div class="ftext"><b>We read what they hold.</b> RetailRun checks their balance of your collection on Ronin, the same way any explorer would.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">03</div>
+        <div class="ftext"><b>They complete three runs or orders.</b> The boost only starts once they're actually using RetailRun, so it rewards taking part, not just holding.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">04</div>
+        <div class="ftext"><b>Their season points get the boost.</b> A multiplier on what they earn that season, plus a one-time welcome bonus if we agree one, shown in the app where they see their boosts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
 <section class="band">
   <div class="wrap">
     <div class="band-head">
-      <h2 class="h2">What a partnership actually is</h2>
+      <h2 class="h2">What your game gets</h2>
       <p class="band-sub">
-        We register your collection's contract. When one of your holders verifies
-        their Ronin wallet in RetailRun, we read their balance on-chain and apply
-        a boost to the points they earn running errands for their circle. No
-        integration work on your side — we read a contract you already deployed.
+        No integration work on your side: we read a contract you already deployed.
       </p>
     </div>
-
     <div class="crit">
       <div class="card">
         <p class="card-k">Nothing to build</p>
         <p class="card-b">You don't ship code, hold a token, or change your contract. We read balances. That's it.</p>
       </div>
       <div class="card">
-        <p class="card-k">Real-world utility</p>
-        <p class="card-b">Your holders earn more for something they already do — grabbing coffee for a coworker, a stop on the way over.</p>
+        <p class="card-k">A weekly reason to hold</p>
+        <p class="card-b">Your players earn more for something they already do: coffee for a coworker, a stop on the way over.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">Seen in the app</p>
+        <p class="card-b">Your collection shows on the screen where players check their boosts, with your name on it.</p>
+      </div>
+      <div class="card">
+        <p class="card-k">Announced to our community</p>
+        <p class="card-b">We tell RetailRun users and our Discord when your boost goes live, and you can share it with yours.</p>
       </div>
       <div class="card">
         <p class="card-k">Your community, not ours</p>
-        <p class="card-b">RetailRun only works between people who've invited each other. Your holders bring their own circles.</p>
+        <p class="card-b">RetailRun only works between people who've invited each other. Your players bring their own circles.</p>
       </div>
       <div class="card">
         <p class="card-k">Honest about the term</p>
-        <p class="card-b">Partner boosts are time-limited by design and we say so publicly, up front, before anyone buys anything expecting one.</p>
+        <p class="card-b">Partner boosts are time-limited and we say so publicly, up front, before anyone buys anything expecting one.</p>
       </div>
     </div>
   </div>
@@ -378,33 +438,29 @@ a{color:inherit}
     <div class="band-head">
       <h2 class="h2">What we look for</h2>
       <p class="band-sub">
-        We're a small team and we'd rather do a few partnerships properly than
-        many badly. Roughly, we're looking for:
+        We're a small team and we'd rather do a few partnerships properly than many badly. Roughly:
       </p>
     </div>
-
     <div class="formula">
       <div class="frow">
         <div class="fnum">01</div>
-        <div class="ftext"><b>A real community.</b> People who actually talk to each other, not a holder count.</div>
+        <div class="ftext"><b>A real community.</b> Players who actually talk to each other, not just a holder count.</div>
       </div>
       <div class="frow">
         <div class="fnum">02</div>
-        <div class="ftext"><b>A deployed contract on Ronin.</b> We read balances on-chain, so the collection has to be live.</div>
+        <div class="ftext"><b>A live contract on Ronin.</b> We read balances on-chain, so the collection has to be deployed.</div>
       </div>
       <div class="frow">
         <div class="fnum">03</div>
-        <div class="ftext"><b>Overlap with everyday life.</b> RetailRun is errands between friends — communities where people know each other offline fit best.</div>
+        <div class="ftext"><b>Overlap with everyday life.</b> RetailRun is errands between friends. Communities where people know each other offline fit best.</div>
       </div>
       <div class="frow">
         <div class="fnum">04</div>
         <div class="ftext"><b>Comfort with the terms.</b> Boosts are temporary, disclosed publicly, and can be retired. If that's a problem, we're not a fit.</div>
       </div>
     </div>
-
     <p class="note">
-      We can't promise a boost size, a timeline, or that we'll say yes. What we
-      can promise is a straight answer.
+      We can't promise a boost size, a timeline, or that we'll say yes. What we can promise is a straight answer.
     </p>
   </div>
 </section>
@@ -414,19 +470,40 @@ a{color:inherit}
 <section class="band" id="apply">
   <div class="wrap">
     <div class="band-head">
-      <h2 class="h2">Apply</h2>
+      <h2 class="h2">Apply to partner</h2>
       <p class="band-sub">
-        Tell us about your collection. A person reads every one of these.
+        Tell us about your game or community. A person reads every one of these and replies by email.
       </p>
     </div>
 
-    <div class="card" style="max-width:640px;margin:0 auto">
-      <p class="card-b">Email us with your <b>project name</b>, <b>your role</b>, your <b>contract address or chain</b>,
-      your <b>website, X or Discord</b>, and <b>what you'd like to do together</b>. The button below starts the email for you.</p>
-      <p style="margin:16px 0 0"><a class="btn btn-go" href="mailto:support@retailrun.app?subject=RetailRun%20partnership%20request&amp;body=Project%20name%3A%20%0AYour%20role%3A%20%0AContract%20address%20or%20chain%3A%20%0AWebsite%20%2F%20X%20%2F%20Discord%3A%20%0AWhat%20you%27d%20like%20to%20do%20together%3A%20">Email a partnership request</a></p>
+    <form class="card" id="apply-form" style="max-width:680px;margin:0 auto" novalidate>
+      <div class="two">
+        <div class="fld"><label for="a-project">Game or project name <span class="req">*</span></label><input id="a-project" maxlength="120" required></div>
+        <div class="fld"><label for="a-type">What it is</label>
+          <select id="a-type"><option value="game">A game on Ronin</option><option value="collection">An NFT collection</option><option value="token">A token or community</option><option value="other">Something else</option></select></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label for="a-name">Your name <span class="req">*</span></label><input id="a-name" maxlength="120" autocomplete="name" required></div>
+        <div class="fld"><label for="a-role">Your role</label><input id="a-role" maxlength="80" placeholder="e.g. Community lead"></div>
+      </div>
+      <div class="two">
+        <div class="fld"><label for="a-email">Email <span class="req">*</span></label><input id="a-email" type="email" maxlength="200" autocomplete="email" required></div>
+        <div class="fld"><label for="a-size">Community size</label>
+          <select id="a-size"><option value="">Choose one</option><option>Under 1,000</option><option>1,000 to 10,000</option><option>10,000 to 100,000</option><option>Over 100,000</option></select></div>
+      </div>
+      <div class="fld"><label for="a-links">Website, X or Discord</label><input id="a-links" maxlength="400" placeholder="Links, separated by commas"></div>
+      <div class="fld"><label for="a-contracts">Ronin contract address(es)</label><input id="a-contracts" maxlength="600" placeholder="0x…"></div>
+      <div class="fld"><label for="a-msg">What would you like to do together?</label><textarea id="a-msg" maxlength="3000"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="a-website">Leave this empty</label><input id="a-website" tabindex="-1" autocomplete="off"></div>
+      <p class="err hidden" role="alert" id="a-err"></p>
+      <button class="btn btn-go" id="a-btn" type="submit" style="margin-top:14px">Send application</button>
+    </form>
+    <div class="done hidden" id="apply-done" role="status" tabindex="-1" style="max-width:680px;margin:0 auto">
+      <p class="card-t" style="margin:0 0 6px">Thanks, we've got it.</p>
+      <p class="card-b">We'll reply to the email you gave, usually within a few days.</p>
     </div>
 
-    <p class="note">
+    <p class="note" style="text-align:center">
       Prefer email? <a href="mailto:support@retailrun.app?subject=Partnership%20request" style="color:var(--go)">support@retailrun.app</a>
     </p>
   </div>
@@ -450,7 +527,7 @@ a{color:inherit}
   <div class="wrap">
     <div class="foot-in">
       <div>© 2026 <span class="wm-a">retail</span><span class="wm-b">run</span> — a Defient Co. product</div>
-      <div><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="rewards.html">Rewards</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="account/">Your account</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="beta.html">Beta</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="accessibility.html">Accessibility</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
+      <div><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="rewards.html">Rewards</a> &nbsp;·&nbsp; <a href="creators.html">Creators</a> &nbsp;·&nbsp; <a href="partners.html">Ronin partners</a> &nbsp;·&nbsp; <a href="business/">For business</a> &nbsp;·&nbsp; <a href="account/">Your account</a> &nbsp;·&nbsp; <a href="support.html">Support</a> &nbsp;·&nbsp; <a href="beta.html">Beta</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="accessibility.html">Accessibility</a> &nbsp;·&nbsp; <a href="mailto:support@retailrun.app">support@retailrun.app</a></div>
     </div>
     <p class="disc">
       Partner boosts are promotional rewards inside the RetailRun app. They are
@@ -462,6 +539,7 @@ a{color:inherit}
   </div>
 </footer>
 
+<script src="/partners.js" defer></script>
 <script src="/chat.js" defer></script>
 </body>
 </html>

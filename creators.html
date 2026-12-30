@@ -269,7 +269,11 @@ a{color:inherit}
 @media (max-width:420px){.nav-name{display:none}}
 .nav-signin{font:600 13px/1 var(--body);color:var(--paper);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap;flex:none}
 .nav-signin:hover{border-color:var(--go);color:var(--go)}
-@media (max-width:400px){.nav-link[href*="creators"]{display:none}}
+.nav-link{white-space:nowrap}
+@media (max-width:620px){.nav-link[href*="features"]{display:none}}
+@media (max-width:520px){.nav-link[href*="rewards"]{display:none}}
+@media (max-width:340px){.nav-link[href*="creators"]{display:none}}
+@media (max-width:390px){.nav-link{margin-right:8px;font-size:12.5px}.nav-signin{padding-left:10px;padding-right:10px}.nav-in{gap:8px}}
 .skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -338,6 +342,7 @@ a{color:inherit}
     <div class="nav-spacer"></div>
     <a class="nav-link" href="index.html#features">Features</a>
     <a class="nav-link" href="creators.html">Creators</a>
+    <a class="nav-link" href="partners.html">Ronin partners</a>
     <a class="nav-link" href="rewards.html">Rewards</a>
     <a class="nav-signin" href="account/">Sign in</a>
   </div>
