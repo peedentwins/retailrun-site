@@ -91,6 +91,18 @@ details.danger summary::-webkit-details-marker{display:none}
 .foot a{color:var(--dim)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--faint);border-top-color:var(--paper);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:8px;border-radius:999px;background:var(--ink-3);border:1px solid var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--go);border-radius:999px}
+.lb-rank{font:700 14px/1 var(--mono);color:var(--dim);min-width:26px}
+.lb-rank.top{color:var(--warn)}
+.row.me{background:rgba(32,120,250,.08);border-radius:10px;padding-left:8px;padding-right:8px}
+.pts{font:700 14px/1 var(--mono);color:var(--go);white-space:nowrap}
+.pts.dim{color:var(--dim)}
+summary.sum{cursor:pointer;list-style:none}
+summary.sum::-webkit-details-marker{display:none}
+summary.sum::after{content:' ▾';color:var(--dim);font-size:14px}
+details[open] > summary.sum::after{content:' ▴'}
+.stat b{font-size:16px;overflow-wrap:anywhere}
 .skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -142,13 +154,47 @@ details.danger summary::-webkit-details-marker{display:none}
 
     <!-- Points -->
     <div class="card" id="points-card">
-      <div class="card-h"><h2>Run Points</h2><span class="badge" id="tier-badge">—</span></div>
-      <p class="big" id="pts">—<small>points</small></p>
+      <div class="card-h"><h2>Run Points</h2><span class="badge" id="season-badge">—</span></div>
+      <p class="small muted" style="margin:0" id="season-line">This season</p>
+      <p class="big" id="pts">—<small>points this season</small></p>
       <div class="stats">
+        <div class="stat"><b id="pts-all">—</b><span>All-time points</span></div>
         <div class="stat"><b id="runs">—</b><span>Runs done</span></div>
-        <div class="stat"><b id="season-name">—</b><span id="season-left">Season</span></div>
+        <div class="stat"><b id="season-left">—</b><span>Season left</span></div>
       </div>
-      <p class="small muted" style="margin:12px 0 0">You earn points in the app for runs, orders and streaks. They never expire.</p>
+      <div class="hidden" id="ms-wrap" style="margin-top:14px">
+        <div class="row" style="border:0;padding:0 0 6px"><span class="n"><b id="ms-label" style="display:inline"></b></span><span class="small muted" id="ms-count"></span></div>
+        <div class="bar"><span id="ms-fill"></span></div>
+        <p class="small muted" style="margin:6px 0 0" id="ms-hint"></p>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">You earn points in the app for runs, orders and streaks. They never expire. Season rewards are worked out from the points you earn during the season.</p>
+    </div>
+
+    <!-- Tier -->
+    <div class="card" id="tier-card">
+      <div class="card-h"><h2>Your tier this season</h2><span class="badge ok" id="tier-badge">—</span></div>
+      <div class="bar"><span id="tier-fill"></span></div>
+      <p class="small muted" style="margin:8px 0 0" id="tier-next"></p>
+      <div id="tier-list" style="margin-top:8px"></div>
+      <p class="small muted" style="margin:10px 0 0">Your tier is set by the points you earn this season, and it multiplies your season rewards. It starts again each season.</p>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card" id="lb-card">
+      <div class="card-h"><h2>Leaderboard</h2><span class="badge" id="lb-scope">This season</span></div>
+      <div id="lb-list"><p class="small muted" style="margin:0">Loading…</p></div>
+    </div>
+
+    <!-- History + how to earn -->
+    <div class="card" id="hist-card">
+      <details id="hist">
+        <summary class="sum"><h2 style="display:inline">Recent points</h2></summary>
+        <div id="hist-list" style="margin-top:8px"></div>
+      </details>
+      <details id="earn" style="margin-top:12px">
+        <summary class="sum"><h2 style="display:inline">How to earn</h2></summary>
+        <div id="earn-list" style="margin-top:8px"></div>
+      </details>
     </div>
 
     <!-- Getting paid (runners) -->

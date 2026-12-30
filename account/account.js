@@ -79,7 +79,7 @@
       $('hello').textContent = 'Hi, ' + String(u.display_name || '').split(' ')[0];
       $('who').textContent = 'Signed in as ' + u.email;
       view('dash');
-      loadPoints(); loadPayouts(); loadWallet(); loadSeason(); loadChain();
+      loadPoints(); loadSeasonInfo(); loadPayouts(); loadWallet(); loadSeason(); loadChain();
     }).catch(function () { signOut(); });
   }
 
@@ -87,21 +87,135 @@
     req('/v1/payments/config').then(function (c) { chainId = c && c.chain_id; }).catch(function () {});
   }
 
+  function mult(m) { return parseFloat(Number(m || 1).toFixed(2)) + '×'; }
+  function daysLeft(iso) {
+    if (!iso) return null;
+    return Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 86400000));
+  }
+
   function loadPoints() {
     req('/v1/points/me').then(function (p) {
-      clear($('pts')).appendChild(document.createTextNode(fmt(p.balance, 0)));
-      $('pts').appendChild(el('small', null, 'points'));
-      $('tier-badge').textContent = (p.tier || 'Starter') + ' tier';
+      // Older servers only send `balance` (all time); use it for both.
+      var lifetime = p.lifetime_points != null ? p.lifetime_points : p.balance;
+      var seasonPts = p.season_points != null ? p.season_points : p.balance;
+      clear($('pts')).appendChild(document.createTextNode(fmt(seasonPts, 0)));
+      $('pts').appendChild(el('small', null, 'points this season'));
+      $('pts-all').textContent = fmt(lifetime, 0);
       $('runs').textContent = fmt(p.completed_runs, 0);
-    }).catch(function () {});
-    req('/v1/season/current').then(function (s) {
-      season = s;
-      $('season-name').textContent = s.label || ('Season ' + s.number);
-      if (s.ends_at) {
-        var days = Math.max(0, Math.ceil((new Date(s.ends_at) - Date.now()) / 86400000));
-        $('season-left').textContent = s.status === 'active' ? days + (days === 1 ? ' day left' : ' days left') : 'Closed';
+      if (p.season_active === false) {
+        $('season-badge').textContent = 'Between seasons';
+        $('season-line').textContent = 'No season is running right now. Points you earn still count toward your all-time total.';
+        $('season-left').textContent = '—';
+      } else {
+        var label = p.season_label || 'This season';
+        $('season-badge').textContent = label;
+        $('season-line').textContent = label;
+        var d = daysLeft(p.season_ends_at);
+        $('season-left').textContent = d == null ? '—' : d + (d === 1 ? ' day' : ' days');
       }
-    }).catch(function () { $('season-name').textContent = '—'; });
+      // Next run milestone
+      var m = p.next_reward;
+      show('ms-wrap', !!m);
+      if (m) {
+        $('ms-label').textContent = m.label;
+        $('ms-count').textContent = m.current + '/' + m.target;
+        $('ms-fill').style.width = Math.min(100, Math.round(m.current / Math.max(1, m.target) * 100)) + '%';
+        $('ms-hint').textContent = m.remaining + ' more to earn +' + fmt(m.reward_points, 0) + ' pts';
+      }
+      renderTier(p, seasonPts);
+      renderHistory(p.recent || []);
+      renderEarn(p.how_to_earn || []);
+    }).catch(function () {});
+    loadLeaderboard();
+  }
+
+  var FALLBACK_TIERS = [
+    { name: 'Starter', threshold: 0, multiplier: 1 }, { name: 'Regular', threshold: 1000, multiplier: 1.2 },
+    { name: 'Pro', threshold: 5000, multiplier: 1.5 }, { name: 'Elite', threshold: 15000, multiplier: 2 },
+    { name: 'Legend', threshold: 40000, multiplier: 2.5 }];
+
+  function renderTier(p, pts) {
+    var tiers = (p.tiers && p.tiers.length) ? p.tiers : FALLBACK_TIERS;
+    var cur = tiers[0];
+    tiers.forEach(function (t) { if (pts >= t.threshold) cur = t; });
+    var next = null;
+    for (var i = 0; i < tiers.length; i++) { if (tiers[i].threshold > pts) { next = tiers[i]; break; } }
+    $('tier-badge').textContent = cur.name + ' · ' + mult(cur.multiplier);
+    var prog = next ? Math.min(1, (pts - cur.threshold) / Math.max(1, next.threshold - cur.threshold)) : 1;
+    $('tier-fill').style.width = Math.round(prog * 100) + '%';
+    $('tier-next').textContent = next
+      ? fmt(next.threshold - pts, 0) + ' more season points to ' + next.name + ' (' + mult(next.multiplier) + ')'
+      : 'Top tier reached 🎉';
+    var list = clear($('tier-list'));
+    tiers.forEach(function (t) {
+      var r = el('div', 'row');
+      var n = el('div', 'n'); n.appendChild(el('b', null, t.name + (t.name === cur.name ? '  ← you' : '')));
+      n.appendChild(el('span', null, fmt(t.threshold, 0) + ' pts'));
+      r.appendChild(n);
+      r.appendChild(el('span', 'mult' + (pts >= t.threshold ? '' : ' off'), mult(t.multiplier)));
+      list.appendChild(r);
+    });
+  }
+
+  function lbRow(e) {
+    var r = el('div', 'row' + (e.is_me ? ' me' : ''));
+    r.appendChild(el('span', 'lb-rank' + (e.rank <= 3 ? ' top' : ''), String(e.rank)));
+    var n = el('div', 'n'); n.appendChild(el('b', null, e.display_name + (e.is_me ? ' (you)' : '')));
+    n.appendChild(el('span', null, e.tier));
+    r.appendChild(n);
+    r.appendChild(el('span', 'pts', fmt(e.points, 0) + ' pts'));
+    return r;
+  }
+
+  function loadLeaderboard() {
+    req('/v1/points/leaderboard?limit=25').then(function (lb) {
+      $('lb-scope').textContent = lb.scope === 'all_time' ? 'All time' : (lb.season_label || 'This season');
+      var list = clear($('lb-list'));
+      var rows = lb.entries || [];
+      if (!rows.length) {
+        list.appendChild(el('p', 'small muted', 'No one has earned points this season yet. Complete a run in the app to take the top spot.'));
+        return;
+      }
+      rows.forEach(function (e) { list.appendChild(lbRow(e)); });
+      var mine = rows.some(function (e) { return e.is_me; });
+      if (lb.me && !mine) {
+        list.appendChild(el('p', 'small muted', '…'));
+        list.appendChild(lbRow(lb.me));
+      } else if (!lb.me) {
+        list.appendChild(el('p', 'small muted', 'You’re not on the board yet. Earn points this season to get ranked.'));
+      }
+      list.appendChild(el('p', 'small muted', (lb.total_ranked || rows.length) + ' people ranked. Names show first name and last initial.'));
+    }).catch(function () { clear($('lb-list')).appendChild(el('p', 'small muted', 'Couldn’t load the leaderboard just now.')); });
+  }
+
+  function renderHistory(rows) {
+    var list = clear($('hist-list'));
+    if (!rows.length) { list.appendChild(el('p', 'small muted', 'No points yet. Complete a run or an order in the app.')); return; }
+    rows.slice(0, 25).forEach(function (e) {
+      var r = el('div', 'row');
+      var n = el('div', 'n'); n.appendChild(el('b', null, e.label));
+      n.appendChild(el('span', null, e.category + (e.created_at ? ' · ' + new Date(e.created_at).toLocaleDateString() : '')));
+      r.appendChild(n);
+      r.appendChild(el('span', 'pts', '+' + fmt(e.points, 0)));
+      list.appendChild(r);
+    });
+  }
+
+  function renderEarn(rules) {
+    var list = clear($('earn-list'));
+    rules.forEach(function (g) {
+      var r = el('div', 'row');
+      var n = el('div', 'n'); n.appendChild(el('b', null, g.label)); n.appendChild(el('span', null, g.category));
+      r.appendChild(n);
+      r.appendChild(el('span', 'pts dim', g.points));
+      list.appendChild(r);
+    });
+  }
+
+  // Season name / days left now come from /points/me; keep /season/current
+  // for the claim step.
+  function loadSeasonInfo() {
+    req('/v1/season/current').then(function (s) { season = s; }).catch(function () {});
   }
 
   // ── Getting paid (runner payouts through Stripe) ───────────────────────────
