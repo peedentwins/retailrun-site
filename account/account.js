@@ -80,7 +80,7 @@
       $('hello').textContent = 'Hi, ' + String(u.display_name || '').split(' ')[0];
       $('who').textContent = 'Signed in as ' + u.email;
       view('dash');
-      loadPoints(); loadSeasonInfo(); loadPayouts(); loadWallet(); loadSeason(); loadChain();
+      loadPoints(); loadSeasonInfo(); loadPayouts(); loadCredit(); loadHandles(); loadWallet(); loadSeason(); loadChain();
     }).catch(function () { signOut(); });
   }
 
@@ -321,6 +321,76 @@
     loadPayouts().then(function () { b.disabled = false; });
   });
 
+  // ── RetailRun credit (pays RetailRun's fee when you pay runners directly) ──
+  function money(v) { return '$' + Number(v || 0).toFixed(2); }
+  function loadCredit() {
+    return req('/v1/credit/me').then(function (c) {
+      $('c-bal').textContent = money(c.balance);
+      $('c-held').textContent = c.held ? money(c.held) + ' set aside for orders in progress' : '';
+      var b = $('cr-badge');
+      if (!c.has_loaded) { b.textContent = 'Not started'; b.className = 'badge'; }
+      else if (c.needs_reload) { b.textContent = 'Running low'; b.className = 'badge wait'; }
+      else { b.textContent = 'Ready ✓'; b.className = 'badge ok'; }
+      var ul = clear($('c-activity'));
+      (c.activity || []).slice(0, 8).forEach(function (a) {
+        var li = el('li'); li.appendChild(el('span', null, a.note || ''));
+        li.appendChild(el('b', null, (a.amount >= 0 ? '+' : '−') + money(Math.abs(a.amount))));
+        ul.appendChild(li);
+      });
+    }).catch(function (e) { msg('c-err', e.message); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-credit]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var label = btn.textContent; btn.disabled = true; btn.textContent = 'Opening Stripe…';
+      msg('c-err', ''); msg('c-ok', '');
+      req('/v1/credit/checkout', { method: 'POST', body: { amount_dollars: Number(btn.getAttribute('data-credit')) } })
+        .then(function (d) {
+          if (!d || !/^https:\/\/checkout\.stripe\.com\//.test(d.checkout_url || '')) throw new Error('We couldn’t open Stripe just now. Please try again.');
+          location.href = d.checkout_url;
+        })
+        .catch(function (e) { msg('c-err', e.message); btn.disabled = false; btn.textContent = label; });
+    });
+  });
+  // Back from Stripe's page: ?credit=<session id> (or =cancelled).
+  function creditReturn() {
+    var m = /[?&]credit=([^&#]+)/.exec(location.search);
+    if (!m) return;
+    var sid = decodeURIComponent(m[1]);
+    try { history.replaceState(null, '', location.pathname + '#payouts'); } catch (e) {}
+    openTab('payouts');
+    if (sid === 'cancelled') { msg('c-err', 'No credit added — checkout was cancelled.'); return; }
+    msg('c-ok', 'Adding your credit…');
+    req('/v1/credit/checkout/confirm', { method: 'POST', body: { session_id: sid } })
+      .then(function (r) {
+        msg('c-ok', r && r.paid ? 'Credit added. Your balance is ' + money(r.balance) + '.' : 'Stripe is still confirming. Your credit will show up in a minute.');
+        loadCredit();
+        if (!(r && r.paid)) setTimeout(loadCredit, 15000);
+      })
+      .catch(function (e) { msg('c-ok', ''); msg('c-err', e.message); });
+  }
+
+  // ── Get paid directly (Apple Cash, Venmo, Cash App, Zelle, PayPal) ──────────
+  var APPS = ['apple_cash', 'venmo', 'cashapp', 'zelle', 'paypal'];
+  function fillHandles(d) {
+    var h = (d && d.methods) || {};
+    APPS.forEach(function (k) { $('d-' + k).value = h[k] || ''; });
+    var on = d && d.accepts_direct;
+    $('d-badge').textContent = on ? 'On ✓' : 'Not set up'; $('d-badge').className = on ? 'badge ok' : 'badge';
+  }
+  function loadHandles() { return req('/v1/me/payment-methods').then(fillHandles).catch(function () {}); }
+  $('d-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = {}; APPS.forEach(function (k) { body[k] = $('d-' + k).value.trim(); });
+    var b = $('d-save'); b.disabled = true; b.textContent = 'Saving…'; msg('d-err', ''); msg('d-ok', '');
+    req('/v1/me/payment-methods', { method: 'PUT', body: body })
+      .then(function (d) {
+        fillHandles(d);
+        msg('d-ok', d.accepts_direct ? 'Saved. Friends can now pay you directly.' : 'Saved. Friends will pay you by card through RetailRun.');
+      })
+      .catch(function (e2) { msg('d-err', e2.message); })
+      .then(function () { b.disabled = false; b.textContent = 'Save'; });
+  });
+
   // ── Step 1: wallet ───────────────────────────────────────────────────────────
   function provider() {
     if (window.ronin && window.ronin.provider) return window.ronin.provider;
@@ -553,5 +623,5 @@
   if (/[#&?]delete\b/.test(location.hash + location.search)) { $('del').open = true; openTab('account'); }
   else openTab((location.hash || '').replace('#', ''));
 
-  if (token) load(); else view('signin');
+  if (token) { load(); creditReturn(); } else view('signin');
 })();

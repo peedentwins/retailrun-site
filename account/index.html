@@ -159,6 +159,14 @@ details[open] > summary.sum::after{content:' ▴'}
 .two,.three{display:grid;grid-template-columns:1fr;gap:0 14px}
 .two > div > .card:first-child,.three > .card{margin-top:0}
 .narrow{max-width:640px}
+.narrow .card + .card{margin-top:16px}
+.big-money{font-family:var(--display);font-size:40px;line-height:1.1;margin:0 0 4px;font-variant-numeric:tabular-nums}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row-btns .btn{margin-top:0}
+.activity{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid var(--line)}
+.activity li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+.activity li b{color:var(--paper);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#d-form .btn{margin-top:14px}
 .scrolly{max-height:420px;overflow-y:auto}
 @media (min-width:880px){
   .ov-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
@@ -221,7 +229,7 @@ details[open] > summary.sum::after{content:' ▴'}
     <div class="tabs" role="tablist" aria-label="Account sections" id="tabs">
       <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Overview</button>
       <button role="tab" type="button" id="tab-rewards" aria-controls="panel-rewards" data-tab="rewards">Rewards</button>
-      <button role="tab" type="button" id="tab-payouts" aria-controls="panel-payouts" data-tab="payouts">Getting paid</button>
+      <button role="tab" type="button" id="tab-payouts" aria-controls="panel-payouts" data-tab="payouts">Payments</button>
       <button role="tab" type="button" id="tab-wallet" aria-controls="panel-wallet" data-tab="wallet">Wallet &amp; $RUN</button>
       <button role="tab" type="button" id="tab-account" aria-controls="panel-account" data-tab="account">Account</button>
     </div>
@@ -294,8 +302,43 @@ details[open] > summary.sum::after{content:' ▴'}
     <!-- ── Getting paid ─────────────────────────────────────────────────── -->
     <div class="panel hidden" role="tabpanel" id="panel-payouts" aria-labelledby="tab-payouts" tabindex="-1">
       <div class="narrow">
+        <div class="card" id="credit-card">
+          <div class="card-h"><h2>RetailRun credit</h2><span class="badge" id="cr-badge">—</span></div>
+          <p class="big-money" id="c-bal">$0.00</p>
+          <p class="small muted" id="c-held" style="margin:0"></p>
+          <p class="small muted" style="margin:8px 0 0">When you pay your runner directly (Apple Cash, Venmo, Cash App, Zelle or PayPal), RetailRun's fee comes from this credit: 10% of your items, never more than $1 an order. It's set aside when you order, used when the run is done, and back in your credit if the order is cancelled. Start with $10; we'll remind you to top up when it drops under $2.</p>
+          <p class="okmsg hidden" role="status" id="c-ok"></p>
+          <p class="err hidden" role="alert" id="c-err"></p>
+          <div class="row-btns">
+            <button class="btn btn-go" type="button" data-credit="10">Add $10</button>
+            <button class="btn btn-ghost" type="button" data-credit="20">Add $20</button>
+          </div>
+          <p class="small muted" style="margin:8px 0 0">Opens Stripe's secure checkout. You can also add credit in the app with Apple Pay.</p>
+          <ul class="activity" id="c-activity"></ul>
+        </div>
+
+        <div class="card" id="direct-card">
+          <div class="card-h"><h2>Get paid directly</h2><span class="badge" id="d-badge">Not set up</span></div>
+          <p class="small muted" style="margin:0">Add the apps you already use, and the friends you run for can pay you back straight there once you've bought their order. No bank setup, and nothing comes out of what they send you. Only people whose order you've bought see these.</p>
+          <form id="d-form" autocomplete="off">
+            <label for="d-apple_cash">Apple Cash <span class="muted">(phone number or email on your Apple ID)</span></label>
+            <input type="text" id="d-apple_cash" inputmode="email">
+            <label for="d-venmo">Venmo <span class="muted">(@username)</span></label>
+            <input type="text" id="d-venmo">
+            <label for="d-cashapp">Cash App <span class="muted">($cashtag)</span></label>
+            <input type="text" id="d-cashapp">
+            <label for="d-zelle">Zelle <span class="muted">(phone number or email Zelle uses)</span></label>
+            <input type="text" id="d-zelle" inputmode="email">
+            <label for="d-paypal">PayPal <span class="muted">(paypal.me name)</span></label>
+            <input type="text" id="d-paypal">
+            <p class="okmsg hidden" role="status" id="d-ok"></p>
+            <p class="err hidden" role="alert" id="d-err"></p>
+            <button class="btn btn-go" id="d-save" type="submit">Save</button>
+          </form>
+        </div>
+
         <div class="card" id="payout-card">
-          <div class="card-h"><h2>Getting paid for runs</h2><span class="badge" id="p-badge">—</span></div>
+          <div class="card-h"><h2>Bank payouts for card orders</h2><span class="badge" id="p-badge">—</span></div>
 
           <p class="small muted hidden" id="p-loading" style="margin:0"><span class="spin"></span>Checking your payout setup…</p>
 
@@ -310,7 +353,7 @@ details[open] > summary.sum::after{content:' ▴'}
           </div>
 
           <div id="p-none" class="hidden">
-            <p class="small muted" style="margin:0">Only runners need this, and you can do it later: run first, and your money waits safely until your bank is connected. Ordering never needs it.</p>
+            <p class="small muted" style="margin:0">Only needed when someone pays you by card through RetailRun. If your friends pay you directly (above), you can skip this. You can also do it later: run first, and your money waits safely until your bank is connected.</p>
             <p class="small muted" style="margin:8px 0 0">Takes about 3 minutes on Stripe's secure page: your name, birthday, address, the last 4 of your SSN and your bank. The law requires this for anyone who receives money. RetailRun never sees those details.</p>
             <button class="btn btn-go" id="p-start" type="button">Connect my bank account</button>
           </div>
