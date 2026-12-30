@@ -45,6 +45,7 @@
   function view(which) {
     ['loading', 'signin', 'dash', 'deleted'].forEach(function (id) { show(id, id === which); });
     show('signout', which === 'dash');
+    document.body.classList.toggle('wide', which === 'dash');
   }
 
   function signOut() {
@@ -98,24 +99,21 @@
       // Older servers only send `balance` (all time); use it for both.
       var lifetime = p.lifetime_points != null ? p.lifetime_points : p.balance;
       var seasonPts = p.season_points != null ? p.season_points : p.balance;
-      clear($('pts')).appendChild(document.createTextNode(fmt(seasonPts, 0)));
-      $('pts').appendChild(el('small', null, 'points this season'));
+      $('pts').textContent = fmt(seasonPts, 0);
       $('pts-all').textContent = fmt(lifetime, 0);
       $('runs').textContent = fmt(p.completed_runs, 0);
       if (p.season_active === false) {
         $('season-badge').textContent = 'Between seasons';
-        $('season-line').textContent = 'No season is running right now. Points you earn still count toward your all-time total.';
-        $('season-left').textContent = '—';
+        $('season-left').textContent = 'No season';
       } else {
-        var label = p.season_label || 'This season';
-        $('season-badge').textContent = label;
-        $('season-line').textContent = label;
+        $('season-badge').textContent = p.season_label || 'This season';
         var d = daysLeft(p.season_ends_at);
         $('season-left').textContent = d == null ? '—' : d + (d === 1 ? ' day' : ' days');
       }
       // Next run milestone
       var m = p.next_reward;
       show('ms-wrap', !!m);
+      status('st-ms', m ? m.current + ' of ' + m.target + ' runs' : 'All reached ✓', m ? '' : 'ok');
       if (m) {
         $('ms-label').textContent = m.label;
         $('ms-count').textContent = m.current + '/' + m.target;
@@ -142,7 +140,10 @@
     for (var i = 0; i < tiers.length; i++) { if (tiers[i].threshold > pts) { next = tiers[i]; break; } }
     $('tier-badge').textContent = cur.name + ' · ' + mult(cur.multiplier);
     var prog = next ? Math.min(1, (pts - cur.threshold) / Math.max(1, next.threshold - cur.threshold)) : 1;
-    $('tier-fill').style.width = Math.round(prog * 100) + '%';
+    renderRoute(tiers, cur, prog, !!next);
+    $('ov-next').textContent = next
+      ? cur.name + ' tier, ' + mult(cur.multiplier) + ' on season rewards. ' + fmt(next.threshold - pts, 0) + ' more points to ' + next.name + '.'
+      : 'Top tier this season: ' + mult(cur.multiplier) + ' on season rewards.';
     $('tier-next').textContent = next
       ? fmt(next.threshold - pts, 0) + ' more season points to ' + next.name + ' (' + mult(next.multiplier) + ')'
       : 'Top tier reached 🎉';
@@ -218,6 +219,61 @@
     req('/v1/season/current').then(function (s) { season = s; }).catch(function () {});
   }
 
+  function status(id, text, cls) {
+    var n = $(id); if (!n) return;
+    n.textContent = text; n.className = 'st-v' + (cls ? ' ' + cls : '');
+  }
+
+  // Tiers drawn as a route with equal-spaced stops; the You marker sits
+  // inside the segment you're on, as far along as your points.
+  function renderRoute(tiers, cur, prog, hasNext) {
+    var box = clear($('ov-route'));
+    var last = tiers.length - 1, idx = 0;
+    tiers.forEach(function (t, i) { if (t.name === cur.name) idx = i; });
+    var at = last ? ((idx + (hasNext ? prog : 0)) / last) * 100 : 100;
+    box.appendChild(el('div', 'line'));
+    var done = el('div', 'done'); done.style.width = at + '%'; box.appendChild(done);
+    tiers.forEach(function (t, i) {
+      var st = el('div', 'stop' + (i <= idx ? ' on' : '') + (i === 0 ? ' first' : '') + (i === last ? ' last' : ''));
+      st.style.left = (last ? (i / last) * 100 : 0) + '%';
+      st.appendChild(el('i'));
+      st.appendChild(el('b', null, t.name));
+      st.appendChild(el('span', null, mult(t.multiplier)));
+      box.appendChild(st);
+    });
+    var you = el('div', 'you'); you.style.left = at + '%'; box.appendChild(you);
+  }
+
+  // ── Tabs ──────────────────────────────────────────────────────────────────
+  var TABS = ['overview', 'rewards', 'payouts', 'wallet', 'account'];
+  function openTab(name, focus) {
+    if (TABS.indexOf(name) < 0) name = 'overview';
+    TABS.forEach(function (t) {
+      var on = t === name;
+      $('tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+      $('tab-' + t).tabIndex = on ? 0 : -1;
+      show('panel-' + t, on);
+    });
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    var top = $('tabs').getBoundingClientRect().top;
+    if (top < 0 || window.scrollY > $('dash').offsetTop + 200) window.scrollTo(0, Math.max(0, $('dash').offsetTop));
+    if (focus) $('tab-' + name).focus();
+  }
+  TABS.forEach(function (t, i) {
+    $('tab-' + t).addEventListener('click', function () { openTab(t); });
+    $('tab-' + t).addEventListener('keydown', function (e) {
+      var k = e.key, n = null;
+      if (k === 'ArrowRight') n = TABS[(i + 1) % TABS.length];
+      else if (k === 'ArrowLeft') n = TABS[(i - 1 + TABS.length) % TABS.length];
+      else if (k === 'Home') n = TABS[0];
+      else if (k === 'End') n = TABS[TABS.length - 1];
+      if (n) { e.preventDefault(); openTab(n, true); }
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
+    b.addEventListener('click', function () { openTab(b.getAttribute('data-goto'), true); });
+  });
+
   // ── Getting paid (runner payouts through Stripe) ───────────────────────────
   // Same endpoints as the app's Profile. Checking the status also sends any
   // payout that was waiting on setup, so finishing here pays out right away.
@@ -232,13 +288,16 @@
     return req('/v1/payments/connect/status').then(function (s) {
       if (s && s.payouts_enabled) {
         payoutState('p-ready'); $('p-badge').textContent = 'Ready ✓'; $('p-badge').className = 'badge ok';
+        status('st-pay', 'Bank connected ✓', 'ok');
       } else if (s && s.onboarded) {
         payoutState('p-review'); $('p-badge').textContent = 'In review'; $('p-badge').className = 'badge wait';
+        status('st-pay', 'Stripe is reviewing', 'wait');
       } else {
         payoutState('p-none'); $('p-badge').textContent = 'Not set up';
+        status('st-pay', 'Not set up');
       }
     }).catch(function (e) {
-      payoutState('p-none'); $('p-badge').textContent = 'Not set up';
+      payoutState('p-none'); $('p-badge').textContent = 'Not set up'; status('st-pay', 'Not set up');
       msg('p-err', e.status === 503 ? 'Payouts aren’t switched on yet. Please try again later.' : e.message);
     });
   }
@@ -277,7 +336,7 @@
       $('w-badge').textContent = linked ? 'Verified ✓' : 'Not linked';
       $('w-badge').className = 'badge' + (linked ? ' ok' : '');
       $('w-num').className = 'num' + (linked ? ' done' : '');
-      $('n1').className = 'num' + (linked ? ' done' : '');
+      status('st-wallet', linked ? 'Linked ✓' : 'Not linked', linked ? 'ok' : '');
       if (linked) $('w-addr').textContent = toHexAddr(d.wallet);
       renderBoosts();
       renderClaim();
@@ -365,7 +424,6 @@
     $('b-badge').textContent = active ? active + ' active' : 'None active';
     $('b-badge').className = 'badge' + (active ? ' ok' : '');
     $('b-num').className = 'num' + (active ? ' done' : '');
-    $('n2').className = 'num' + (active ? ' done' : '');
   }
   $('b-recheck').addEventListener('click', function () {
     var b = this; b.disabled = true; b.textContent = 'Checking the chain…'; msg('b-err', '');
@@ -381,12 +439,15 @@
       .catch(function () { seasonMe = null; renderClaim(); });
   }
 
-  function badge(text, cls) { $('c-badge').textContent = text; $('c-badge').className = 'badge' + (cls ? ' ' + cls : ''); }
+  function badge(text, cls) {
+    $('c-badge').textContent = text; $('c-badge').className = 'badge' + (cls ? ' ' + cls : '');
+    status('st-run', text, cls === 'ok' ? 'ok' : (cls === 'wait' ? 'wait' : ''));
+  }
 
   function renderClaim() {
     var body = clear($('c-body'));
     var s = seasonMe;
-    $('c-num').className = 'num'; $('n3').className = 'num';
+    $('c-num').className = 'num';
     if (!s || !s.snapshotted) {
       badge('Not open yet');
       body.appendChild(el('p', 'small muted', 'Claiming opens when $RUN goes live. Until then, keep earning Run Points in the app: they’re saved and never expire. Linking your wallet now means you’re ready the day it opens.'));
@@ -409,7 +470,7 @@
     body.appendChild(t);
 
     if (s.distribution_tx) {
-      badge('Claimed ✓', 'ok'); $('c-num').className = 'num done'; $('n3').className = 'num done';
+      badge('Claimed ✓', 'ok'); $('c-num').className = 'num done';
       body.appendChild(el('p', 'okmsg', 'Sent to your wallet' + (s.wallet ? ' ' + shortAddr(s.wallet) : '') + '.'));
       body.appendChild(el('div', 'addr', 'Transaction ' + s.distribution_tx));
       return;
@@ -487,8 +548,10 @@
       .catch(function (e) { msg('del-err', e.message); b.disabled = false; b.textContent = 'Delete my account'; });
   });
 
-  // Open the delete section straight away when arriving from /delete-account.
-  if (/[#&?]delete\b/.test(location.hash + location.search)) $('del').open = true;
+  // Open the tab named in the address (#rewards, #payouts…). Arriving from
+  // /delete-account (#delete) opens the Account tab with the delete section open.
+  if (/[#&?]delete\b/.test(location.hash + location.search)) { $('del').open = true; openTab('account'); }
+  else openTab((location.hash || '').replace('#', ''));
 
   if (token) load(); else view('signin');
 })();

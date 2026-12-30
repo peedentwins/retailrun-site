@@ -103,6 +103,78 @@ summary.sum::-webkit-details-marker{display:none}
 summary.sum::after{content:' ▾';color:var(--dim);font-size:14px}
 details[open] > summary.sum::after{content:' ▴'}
 .stat b{font-size:16px;overflow-wrap:anywhere}
+
+/* ── Dashboard layout (Dec 2026) ── */
+.wide main,.wide .nav-in,.wide .foot{max-width:1080px}
+.dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
+.dash-head h1{margin:0}
+.dash-head .sub{margin:4px 0 0}
+.tabs{position:sticky;top:51px;z-index:4;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:8px 18px;background:rgba(10,10,15,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;border-radius:10px;padding:9px 14px;color:var(--dim);font:600 14.5px/1 var(--body);cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--paper)}
+.tabs button[aria-selected="true"]{background:var(--ink-3);color:var(--paper);box-shadow:inset 0 -2px 0 var(--go)}
+.panel{padding-top:16px;outline:none}
+.ov-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.hero{position:relative;background:var(--ink-2);border:1px solid var(--line);border-radius:22px;padding:22px 22px 18px;overflow:hidden}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.season-name{font-family:var(--display);font-variation-settings:'wdth' 100,'wght' 700;font-size:17px;color:var(--paper)}
+.season-left{color:var(--dim);font-size:14px}
+.season-left b{color:var(--paper);font-weight:600}
+.hero-nums{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:12px 0 4px}
+.hero-pts{margin:0;font-family:var(--display);font-variation-settings:'wdth' 112,'wght' 850;font-size:64px;line-height:.95;letter-spacing:-.03em}
+.hero-pts small{display:block;font:500 14px/1.4 var(--body);letter-spacing:0;color:var(--dim);margin-top:6px}
+.hero-side{display:flex;gap:22px;margin:0}
+.hero-side div{min-width:84px}
+.hero-side dt{color:var(--dim);font-size:12.5px}
+.hero-side dd{margin:2px 0 0;font-family:var(--display);font-variation-settings:'wght' 700;font-size:24px}
+/* tier route: equal-spaced stops, you-marker interpolated inside a segment */
+.route{position:relative;height:74px;margin:22px 6px 0}
+.route .line,.route .done{position:absolute;left:0;top:13px;height:4px;border-radius:4px}
+.route .line{right:0;background:var(--ink-3)}
+.route .done{background:var(--go)}
+.route .stop{position:absolute;top:6px;transform:translateX(-50%);text-align:center;width:72px}
+.route .stop i{display:block;margin:0 auto;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--ink-3)}
+.route .stop.on i{border-color:var(--go);background:var(--go)}
+.route .stop b{display:block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--dim)}
+.route .stop.on b{color:var(--paper)}
+.route .stop span{display:block;font-size:11.5px;color:var(--faint)}
+.route .stop.first{transform:none;text-align:left}
+.route .stop.first i{margin:0}
+.route .stop.last{transform:translateX(-100%);text-align:right}
+.route .stop.last i{margin:0 0 0 auto}
+.route .you{position:absolute;top:-4px;width:2px;height:38px;background:var(--near);transform:translateX(-1px)}
+.route .you::after{content:'You';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:700 11px/1 var(--body);color:var(--near-text)}
+.route-cap{margin:4px 0 0;color:var(--dim);font-size:14px}
+.board{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.board-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.status{display:grid;grid-template-columns:1fr 1fr;background:var(--ink-2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.st{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;background:none;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 16px;color:var(--paper);font-family:var(--body);cursor:pointer}
+.st:nth-child(2n){border-right:0}
+.st:nth-child(n+3){border-bottom:0}
+.st:hover{background:var(--ink-3)}
+.st-k{font-size:12.5px;color:var(--dim)}
+.st-v{font-size:15px;font-weight:600}
+.st-v.ok{color:var(--go)}.st-v.wait{color:var(--warn)}
+.two,.three{display:grid;grid-template-columns:1fr;gap:0 14px}
+.two > div > .card:first-child,.three > .card{margin-top:0}
+.narrow{max-width:640px}
+.scrolly{max-height:420px;overflow-y:auto}
+@media (min-width:880px){
+  .ov-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+  .status{grid-column:1 / -1;grid-template-columns:repeat(4,1fr)}
+  .st{border-bottom:0}
+  .st:nth-child(2n){border-right:1px solid var(--line)}
+  .st:last-child{border-right:0}
+  .board{max-height:420px;overflow-y:auto}
+  .two{grid-template-columns:1fr 1fr}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+}
+@media (max-width:420px){
+  .hero-pts{font-size:52px}
+  .route .stop{width:56px}
+  .route .stop b{font-size:11.5px}
+}
 .skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -139,145 +211,188 @@ details[open] > summary.sum::after{content:' ▴'}
 
   <!-- ── Signed in ───────────────────────────────────────────────────────── -->
   <section id="dash" class="hidden">
-    <p class="eyebrow">Your account</p>
-    <h1 id="hello">Hi there</h1>
-    <p class="sub" id="who"></p>
+    <header class="dash-head">
+      <div>
+        <h1 id="hello">Hi there</h1>
+        <p class="sub" id="season-line">Your rewards, payouts and wallet in one place.</p>
+      </div>
+    </header>
 
-    <div class="card">
-      <h2>Your rewards in three steps</h2>
-      <ul class="steps3">
-        <li><span class="num" id="n1">1</span><span class="t"><b>Link your Ronin wallet</b><span>Proves the wallet is yours. Free, and it can't move anything.</span></span></li>
-        <li><span class="num" id="n2">2</span><span class="t"><b>See your boosts</b><span>NFTs and tokens in your wallet that raise your season rewards.</span></span></li>
-        <li><span class="num" id="n3">3</span><span class="t"><b>Claim your $RUN</b><span>When $RUN is live, claim what you've earned to your wallet.</span></span></li>
-      </ul>
+    <div class="tabs" role="tablist" aria-label="Account sections" id="tabs">
+      <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Overview</button>
+      <button role="tab" type="button" id="tab-rewards" aria-controls="panel-rewards" data-tab="rewards">Rewards</button>
+      <button role="tab" type="button" id="tab-payouts" aria-controls="panel-payouts" data-tab="payouts">Getting paid</button>
+      <button role="tab" type="button" id="tab-wallet" aria-controls="panel-wallet" data-tab="wallet">Wallet &amp; $RUN</button>
+      <button role="tab" type="button" id="tab-account" aria-controls="panel-account" data-tab="account">Account</button>
     </div>
 
-    <!-- Points -->
-    <div class="card" id="points-card">
-      <div class="card-h"><h2>Run Points</h2><span class="badge" id="season-badge">—</span></div>
-      <p class="small muted" style="margin:0" id="season-line">This season</p>
-      <p class="big" id="pts">—<small>points this season</small></p>
-      <div class="stats">
-        <div class="stat"><b id="pts-all">—</b><span>All-time points</span></div>
-        <div class="stat"><b id="runs">—</b><span>Runs done</span></div>
-        <div class="stat"><b id="season-left">—</b><span>Season left</span></div>
-      </div>
-      <div class="hidden" id="ms-wrap" style="margin-top:14px">
-        <div class="row" style="border:0;padding:0 0 6px"><span class="n"><b id="ms-label" style="display:inline"></b></span><span class="small muted" id="ms-count"></span></div>
-        <div class="bar"><span id="ms-fill"></span></div>
-        <p class="small muted" style="margin:6px 0 0" id="ms-hint"></p>
-      </div>
-      <p class="small muted" style="margin:12px 0 0">You earn points in the app for runs, orders and streaks. They never expire. Season rewards are worked out from the points you earn during the season.</p>
-    </div>
+    <!-- ── Overview ─────────────────────────────────────────────────────── -->
+    <div class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="-1">
+      <div class="ov-grid">
+        <section class="hero" aria-label="This season">
+          <div class="hero-top">
+            <span class="season-name" id="season-badge">This season</span>
+            <span class="season-left"><b id="season-left">—</b> left</span>
+          </div>
+          <div class="hero-nums">
+            <p class="hero-pts"><span id="pts">—</span><small>points this season</small></p>
+            <dl class="hero-side">
+              <div><dt>All time</dt><dd id="pts-all">—</dd></div>
+              <div><dt>Runs done</dt><dd id="runs">—</dd></div>
+            </dl>
+          </div>
+          <div class="route" id="ov-route" aria-hidden="true"></div>
+          <p class="route-cap" id="ov-next">Your tier this season multiplies your season rewards.</p>
+        </section>
 
-    <!-- Tier -->
-    <div class="card" id="tier-card">
-      <div class="card-h"><h2>Your tier this season</h2><span class="badge ok" id="tier-badge">—</span></div>
-      <div class="bar"><span id="tier-fill"></span></div>
-      <p class="small muted" style="margin:8px 0 0" id="tier-next"></p>
-      <div id="tier-list" style="margin-top:8px"></div>
-      <p class="small muted" style="margin:10px 0 0">Your tier is set by the points you earn this season, and it multiplies your season rewards. It starts again each season.</p>
-    </div>
+        <section class="board" aria-labelledby="lb-h">
+          <div class="board-h"><h2 id="lb-h">Leaderboard</h2><span class="badge" id="lb-scope">This season</span></div>
+          <div id="lb-list"><p class="small muted" style="margin:0">Loading…</p></div>
+        </section>
 
-    <!-- Leaderboard -->
-    <div class="card" id="lb-card">
-      <div class="card-h"><h2>Leaderboard</h2><span class="badge" id="lb-scope">This season</span></div>
-      <div id="lb-list"><p class="small muted" style="margin:0">Loading…</p></div>
-    </div>
-
-    <!-- History + how to earn -->
-    <div class="card" id="hist-card">
-      <details id="hist">
-        <summary class="sum"><h2 style="display:inline">Recent points</h2></summary>
-        <div id="hist-list" style="margin-top:8px"></div>
-      </details>
-      <details id="earn" style="margin-top:12px">
-        <summary class="sum"><h2 style="display:inline">How to earn</h2></summary>
-        <div id="earn-list" style="margin-top:8px"></div>
-      </details>
-    </div>
-
-    <!-- Getting paid (runners) -->
-    <div class="card" id="payout-card">
-      <div class="card-h"><h2>Getting paid</h2><span class="badge" id="p-badge">—</span></div>
-
-      <p class="small muted hidden" id="p-loading" style="margin:0"><span class="spin"></span>Checking your payout setup…</p>
-
-      <div id="p-ready" class="hidden">
-        <p class="okmsg" style="margin:0 0 6px">Bank account connected ✓</p>
-        <p class="small muted" style="margin:0">You're paid (reimbursement plus 100% of tips) when the person confirms they got their order, or automatically 24 hours after drop-off. Your first 5 payouts are held 7 days, to protect everyone. Stripe holds your bank details; RetailRun never sees them.</p>
-      </div>
-
-      <div id="p-review" class="hidden">
-        <p class="small muted" style="margin:0">Almost there. Stripe is still reviewing your details. This usually takes a few minutes, occasionally a day or two. If Stripe asked you for anything else, finish it here.</p>
-        <button class="btn btn-ghost" id="p-continue" type="button">Continue on Stripe</button>
-      </div>
-
-      <div id="p-none" class="hidden">
-        <p class="small muted" style="margin:0">Only runners need this, and you can do it later: run first, and your money waits safely until your bank is connected. Ordering never needs it.</p>
-        <p class="small muted" style="margin:8px 0 0">Takes about 3 minutes on Stripe's secure page: your name, birthday, address, the last 4 of your SSN and your bank. The law requires this for anyone who receives money. RetailRun never sees those details.</p>
-        <button class="btn btn-go" id="p-start" type="button">Connect my bank account</button>
-      </div>
-
-      <p class="err hidden" role="alert" id="p-err"></p>
-      <button class="btn btn-ghost hidden" id="p-recheck" type="button">Already finished? Check again</button>
-    </div>
-
-    <!-- Step 1: wallet -->
-    <div class="card" id="wallet-card">
-      <div class="card-h"><span class="num" id="w-num">1</span><h2>Your Ronin wallet</h2><span class="badge" id="w-badge">Not linked</span></div>
-
-      <div id="w-linked" class="hidden">
-        <p class="small muted" style="margin:0">Linked and verified. Your $RUN will be sent to this wallet.</p>
-        <div class="addr" id="w-addr"></div>
-        <button class="btn btn-ghost" id="w-change" type="button">Link a different wallet</button>
-      </div>
-
-      <div id="w-unlinked">
-        <p class="small muted" style="margin:0">Link the Ronin wallet you want your rewards sent to. You'll be asked to <b>connect</b>, then to <b>sign a message</b>. Signing is free, nothing goes on-chain, and it can't move any funds.</p>
-        <button class="btn btn-blue" id="w-connect" type="button">Connect Ronin Wallet</button>
-      </div>
-
-      <p class="err hidden" role="alert" id="w-err"></p>
-      <p class="okmsg hidden" role="status" id="w-ok"></p>
-
-      <div class="howto hidden" id="w-help">
-        <h3>No Ronin Wallet in this browser</h3>
-        <ol>
-          <li><b>On a phone:</b> open the <b>Ronin Wallet</b> app, tap the <b>Browser</b> tab, and go to <b>retailrun.app/account</b>. Sign in there and tap Connect.</li>
-          <li><b>On a computer:</b> add the <b>Ronin Wallet</b> extension to Chrome, then reload this page.</li>
-        </ol>
-        <button class="btn btn-ghost" id="w-copy" type="button">Copy this page's link</button>
+        <nav class="status" aria-label="Status">
+          <button type="button" class="st" data-goto="payouts"><span class="st-k">Getting paid</span><span class="st-v" id="st-pay">—</span></button>
+          <button type="button" class="st" data-goto="wallet"><span class="st-k">Ronin wallet</span><span class="st-v" id="st-wallet">—</span></button>
+          <button type="button" class="st" data-goto="wallet"><span class="st-k">$RUN claim</span><span class="st-v" id="st-run">—</span></button>
+          <button type="button" class="st" data-goto="rewards"><span class="st-k">Next milestone</span><span class="st-v" id="st-ms">—</span></button>
+        </nav>
       </div>
     </div>
 
-    <!-- Step 2: boosts -->
-    <div class="card" id="boost-card">
-      <div class="card-h"><span class="num" id="b-num">2</span><h2>Your boosts</h2><span class="badge" id="b-badge">—</span></div>
-      <p class="small muted hidden" id="b-locked" style="margin:0">Link your wallet first (step 1), then your boosts show up here.</p>
-      <div id="b-list"></div>
-      <p class="err hidden" role="alert" id="b-err"></p>
-      <button class="btn btn-ghost hidden" id="b-recheck" type="button">Check my wallet again</button>
-      <div class="note">Boosts multiply the $RUN you claim on this page. They don't change anything in the app. NFTs need to be held for a qualifying period before they count, so a borrowed NFT can't grab a boost.</div>
+    <!-- ── Rewards ──────────────────────────────────────────────────────── -->
+    <div class="panel hidden" role="tabpanel" id="panel-rewards" aria-labelledby="tab-rewards" tabindex="-1">
+      <div class="two">
+        <div>
+          <div class="card" id="tier-card">
+            <div class="card-h"><h2>Your tier this season</h2><span class="badge ok" id="tier-badge">—</span></div>
+            <p class="small muted" style="margin:0" id="tier-next"></p>
+            <div id="tier-list" style="margin-top:6px"></div>
+            <p class="small muted" style="margin:10px 0 0">Your tier is set by the points you earn this season, and it multiplies your season rewards. It starts again each season.</p>
+          </div>
+          <div class="card hidden" id="ms-wrap">
+            <div class="card-h"><h2 id="ms-label">Next milestone</h2><span class="badge" id="ms-count"></span></div>
+            <div class="bar"><span id="ms-fill"></span></div>
+            <p class="small muted" style="margin:8px 0 0" id="ms-hint"></p>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="hist-card">
+            <div class="card-h"><h2>Recent points</h2></div>
+            <div id="hist-list" class="scrolly"></div>
+          </div>
+          <div class="card">
+            <details id="earn">
+              <summary class="sum"><h2 style="display:inline">How to earn</h2></summary>
+              <div id="earn-list" style="margin-top:8px"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+      <p class="small muted">Run Points never expire. Season rewards are worked out from the points you earn during the season.</p>
     </div>
 
-    <!-- Step 3: claim -->
-    <div class="card" id="claim-card">
-      <div class="card-h"><span class="num" id="c-num">3</span><h2>Claim your $RUN</h2><span class="badge" id="c-badge">—</span></div>
-      <div id="c-body"></div>
-      <p class="err hidden" role="alert" id="c-err"></p>
+    <!-- ── Getting paid ─────────────────────────────────────────────────── -->
+    <div class="panel hidden" role="tabpanel" id="panel-payouts" aria-labelledby="tab-payouts" tabindex="-1">
+      <div class="narrow">
+        <div class="card" id="payout-card">
+          <div class="card-h"><h2>Getting paid for runs</h2><span class="badge" id="p-badge">—</span></div>
+
+          <p class="small muted hidden" id="p-loading" style="margin:0"><span class="spin"></span>Checking your payout setup…</p>
+
+          <div id="p-ready" class="hidden">
+            <p class="okmsg" style="margin:0 0 6px">Bank account connected ✓</p>
+            <p class="small muted" style="margin:0">You're paid (reimbursement plus 100% of tips) when the person confirms they got their order, or automatically 24 hours after drop-off. Your first 5 payouts are held 7 days, to protect everyone. Stripe holds your bank details; RetailRun never sees them.</p>
+          </div>
+
+          <div id="p-review" class="hidden">
+            <p class="small muted" style="margin:0">Almost there. Stripe is still reviewing your details. This usually takes a few minutes, occasionally a day or two. If Stripe asked you for anything else, finish it here.</p>
+            <button class="btn btn-ghost" id="p-continue" type="button">Continue on Stripe</button>
+          </div>
+
+          <div id="p-none" class="hidden">
+            <p class="small muted" style="margin:0">Only runners need this, and you can do it later: run first, and your money waits safely until your bank is connected. Ordering never needs it.</p>
+            <p class="small muted" style="margin:8px 0 0">Takes about 3 minutes on Stripe's secure page: your name, birthday, address, the last 4 of your SSN and your bank. The law requires this for anyone who receives money. RetailRun never sees those details.</p>
+            <button class="btn btn-go" id="p-start" type="button">Connect my bank account</button>
+          </div>
+
+          <p class="err hidden" role="alert" id="p-err"></p>
+          <button class="btn btn-ghost hidden" id="p-recheck" type="button">Already finished? Check again</button>
+        </div>
+      </div>
     </div>
 
-    <details class="danger" id="del">
-      <summary>Delete my account</summary>
-      <p class="small muted">This can't be undone. Your profile, friends, circles, saved card, wallet link, reminders and Run Points are removed, and you're signed out everywhere. Records of past orders and payments are kept without your name, because the law requires it. Finish or cancel any order in progress first. Any season reward you haven't claimed is given up.</p>
-      <label for="del-pw">Your password</label>
-      <input id="del-pw" type="password" autocomplete="current-password">
-      <label for="del-word">Type DELETE to confirm</label>
-      <input id="del-word" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
-      <p class="err hidden" role="alert" id="del-err"></p>
-      <button class="btn btn-bad" id="del-btn" type="button">Delete my account</button>
-    </details>
+    <!-- ── Wallet & $RUN ────────────────────────────────────────────────── -->
+    <div class="panel hidden" role="tabpanel" id="panel-wallet" aria-labelledby="tab-wallet" tabindex="-1">
+      <p class="sub" style="margin-top:0">Three steps, in order: link your wallet, check your boosts, then claim your $RUN when it's live.</p>
+      <div class="three">
+        <!-- Step 1: wallet -->
+        <div class="card" id="wallet-card">
+          <div class="card-h"><span class="num" id="w-num">1</span><h2>Your Ronin wallet</h2><span class="badge" id="w-badge">Not linked</span></div>
+
+          <div id="w-linked" class="hidden">
+            <p class="small muted" style="margin:0">Linked and verified. Your $RUN will be sent to this wallet.</p>
+            <div class="addr" id="w-addr"></div>
+            <button class="btn btn-ghost" id="w-change" type="button">Link a different wallet</button>
+          </div>
+
+          <div id="w-unlinked">
+            <p class="small muted" style="margin:0">Link the Ronin wallet you want your rewards sent to. You'll be asked to <b>connect</b>, then to <b>sign a message</b>. Signing is free, nothing goes on-chain, and it can't move any funds.</p>
+            <button class="btn btn-blue" id="w-connect" type="button">Connect Ronin Wallet</button>
+          </div>
+
+          <p class="err hidden" role="alert" id="w-err"></p>
+          <p class="okmsg hidden" role="status" id="w-ok"></p>
+
+          <div class="howto hidden" id="w-help">
+            <h3>No Ronin Wallet in this browser</h3>
+            <ol>
+              <li><b>On a phone:</b> open the <b>Ronin Wallet</b> app, tap the <b>Browser</b> tab, and go to <b>retailrun.app/account</b>. Sign in there and tap Connect.</li>
+              <li><b>On a computer:</b> add the <b>Ronin Wallet</b> extension to Chrome, then reload this page.</li>
+            </ol>
+            <button class="btn btn-ghost" id="w-copy" type="button">Copy this page's link</button>
+          </div>
+        </div>
+
+        <!-- Step 2: boosts -->
+        <div class="card" id="boost-card">
+          <div class="card-h"><span class="num" id="b-num">2</span><h2>Your boosts</h2><span class="badge" id="b-badge">—</span></div>
+          <p class="small muted hidden" id="b-locked" style="margin:0">Link your wallet first (step 1), then your boosts show up here.</p>
+          <div id="b-list"></div>
+          <p class="err hidden" role="alert" id="b-err"></p>
+          <button class="btn btn-ghost hidden" id="b-recheck" type="button">Check my wallet again</button>
+          <div class="note">Boosts multiply the $RUN you claim on this page. They don't change anything in the app. NFTs need to be held for a qualifying period before they count, so a borrowed NFT can't grab a boost.</div>
+        </div>
+
+        <!-- Step 3: claim -->
+        <div class="card" id="claim-card">
+          <div class="card-h"><span class="num" id="c-num">3</span><h2>Claim your $RUN</h2><span class="badge" id="c-badge">—</span></div>
+          <div id="c-body"></div>
+          <p class="err hidden" role="alert" id="c-err"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Account ──────────────────────────────────────────────────────── -->
+    <div class="panel hidden" role="tabpanel" id="panel-account" aria-labelledby="tab-account" tabindex="-1">
+      <div class="narrow">
+        <div class="card">
+          <h2>Signed in</h2>
+          <p class="small muted" style="margin:4px 0 0" id="who"></p>
+          <p class="small muted" style="margin:10px 0 0">To change your name or password, use the RetailRun app, or email <a href="mailto:support@retailrun.app">support@retailrun.app</a>.</p>
+        </div>
+
+        <details class="danger" id="del">
+          <summary>Delete my account</summary>
+          <p class="small muted">This can't be undone. Your profile, friends, circles, saved card, wallet link, reminders and Run Points are removed, and you're signed out everywhere. Records of past orders and payments are kept without your name, because the law requires it. Finish or cancel any order in progress first. Any season reward you haven't claimed is given up.</p>
+          <label for="del-pw">Your password</label>
+          <input id="del-pw" type="password" autocomplete="current-password">
+          <label for="del-word">Type DELETE to confirm</label>
+          <input id="del-word" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
+          <p class="err hidden" role="alert" id="del-err"></p>
+          <button class="btn btn-bad" id="del-btn" type="button">Delete my account</button>
+        </details>
+      </div>
+    </div>
   </section>
 
   <!-- ── Deleted ─────────────────────────────────────────────────────────── -->
