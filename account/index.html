@@ -167,6 +167,7 @@ details[open] > summary.sum::after{content:' ▴'}
 .activity li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
 .activity li b{color:var(--paper);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #d-form .btn{margin-top:14px}
+.split{border:0;border-top:1px solid var(--line);margin:16px 0}
 .scrolly{max-height:420px;overflow-y:auto}
 @media (min-width:880px){
   .ov-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
@@ -344,7 +345,19 @@ details[open] > summary.sum::after{content:' ▴'}
 
           <div id="p-ready" class="hidden">
             <p class="okmsg" style="margin:0 0 6px">Bank account connected ✓</p>
-            <p class="small muted" style="margin:0">You're paid (reimbursement plus 100% of tips) when the person confirms they got their order, or automatically 24 hours after drop-off. Your first 5 payouts are held 7 days, to protect everyone. Stripe holds your bank details; RetailRun never sees them.</p>
+            <p class="small muted" style="margin:0">For card orders, your share (reimbursement plus 100% of tips) is ready to cash out when the person confirms they got it, or automatically 24 hours after drop-off. Your first 5 are held 7 days, to protect everyone. Stripe holds your bank details; RetailRun never sees them.</p>
+          </div>
+
+          <div id="co-box" class="hidden">
+            <hr class="split">
+            <p class="big-money" id="co-ready">$0.00</p>
+            <p class="small muted" style="margin:0" id="co-sub">ready to cash out</p>
+            <ul class="activity" id="co-break"></ul>
+            <p class="err hidden" role="alert" id="co-err"></p>
+            <p class="okmsg hidden" role="status" id="co-ok"></p>
+            <button class="btn btn-go" id="co-btn" type="button">Cash out</button>
+            <p class="small muted" style="margin:8px 0 0">You pay Stripe's costs when you cash out: 25¢ + 0.25% each time, plus $2 the first time you cash out in a month. Cashing out less often keeps more for you.</p>
+            <ul class="activity" id="co-hist"></ul>
           </div>
 
           <div id="p-review" class="hidden">

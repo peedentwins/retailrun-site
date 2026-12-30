@@ -286,6 +286,7 @@
     payoutState('p-loading'); msg('p-err', '');
     $('p-badge').textContent = '—'; $('p-badge').className = 'badge';
     return req('/v1/payments/connect/status').then(function (s) {
+      loadCashout(s && s.payouts_enabled);
       if (s && s.payouts_enabled) {
         payoutState('p-ready'); $('p-badge').textContent = 'Ready ✓'; $('p-badge').className = 'badge ok';
         status('st-pay', 'Bank connected ✓', 'ok');
@@ -323,6 +324,54 @@
 
   // ── RetailRun credit (pays RetailRun's fee when you pay runners directly) ──
   function money(v) { return '$' + Number(v || 0).toFixed(2); }
+
+  // ── Cash out card-order money (Stripe's costs come out of it) ──────────────
+  var coQuote = null, bankReady = false;
+  function coLine(ul, label, amt) {
+    var li = el('li'); li.appendChild(el('span', null, label)); li.appendChild(el('b', null, amt)); ul.appendChild(li);
+  }
+  function loadCashout(ready) {
+    if (ready !== undefined) bankReady = !!ready;
+    return req('/v1/payouts/cashout').then(function (q) {
+      coQuote = q;
+      var any = q.ready > 0 || (q.held || []).length || (q.history || []).length;
+      show('co-box', !!any);
+      if (!any) return;
+      $('co-ready').textContent = money(q.ready);
+      var heldAmt = (q.held || []).reduce(function (a, h) { return a + (h.amount || 0); }, 0);
+      $('co-sub').textContent = 'ready to cash out' + (heldAmt ? ' · ' + money(heldAmt) + ' more on the new-runner hold' : '');
+      var ul = clear($('co-break'));
+      if (q.ready > 0) {
+        coLine(ul, 'Stripe payout fee (25¢ + 0.25%)', '−' + money(q.fee_payout));
+        if (q.fee_monthly) coLine(ul, 'Stripe monthly fee (first cash-out this month)', '−' + money(q.fee_monthly));
+        coLine(ul, 'To your bank', money(q.net));
+      }
+      msg('co-err', q.ready > 0 && q.why_not ? q.why_not : (q.ready > 0 && !bankReady ? 'Connect your bank above to cash out.' : ''));
+      $('co-btn').textContent = 'Cash out ' + money(q.net);
+      $('co-btn').disabled = !(q.can_cash_out && bankReady);
+      show('co-btn', q.ready > 0);
+      var h = clear($('co-hist'));
+      (q.history || []).slice(0, 5).forEach(function (c) {
+        coLine(h, (c.created_at ? new Date(c.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '') +
+          ' · ' + money(c.fees) + ' fees' + (c.status !== 'paid' ? ' · ' + c.status : ''), money(c.net));
+      });
+    }).catch(function () { show('co-box', false); });
+  }
+  $('co-btn').addEventListener('click', function () {
+    var q = coQuote; if (!q || !q.can_cash_out) return;
+    var text = 'Cash out ' + money(q.net) + '?\n\n' + money(q.ready) + ' earned\n− ' + money(q.fee_payout) + ' Stripe payout fee' +
+      (q.fee_monthly ? '\n− ' + money(q.fee_monthly) + ' Stripe monthly fee (first cash-out this month)' : '') +
+      '\n= ' + money(q.net) + ' to your bank, usually in 2 business days.';
+    if (!window.confirm(text)) return;
+    var b = this; b.disabled = true; b.textContent = 'Cashing out…'; msg('co-err', ''); msg('co-ok', '');
+    req('/v1/payouts/cashout', { method: 'POST', body: { expected_net: q.net } })
+      .then(function (r) {
+        msg('co-ok', r.failed ? money(r.sent) + ' is on its way. Part of it didn’t go through; RetailRun support will sort it out.'
+          : money(r.net) + ' is on its way to your bank.');
+      })
+      .catch(function (e) { msg('co-err', e.message); })
+      .then(function () { loadCashout(); });
+  });
   function loadCredit() {
     return req('/v1/credit/me').then(function (c) {
       $('c-bal').textContent = money(c.balance);
