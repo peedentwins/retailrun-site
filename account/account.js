@@ -80,7 +80,7 @@
       $('hello').textContent = 'Hi, ' + String(u.display_name || '').split(' ')[0];
       $('who').textContent = 'Signed in as ' + u.email;
       view('dash');
-      loadPoints(); loadSeasonInfo(); loadPayouts(); loadCredit(); loadHandles(); loadWallet(); loadSeason(); loadChain();
+      loadPoints(); loadSeasonInfo(); loadPayouts(); loadCredit(); loadHandles(); loadRunChecks(); loadWallet(); loadSeason(); loadChain();
     }).catch(function () { signOut(); });
   }
 
@@ -325,6 +325,20 @@
   // ── RetailRun credit (pays RetailRun's fee when you pay runners directly) ──
   function money(v) { return '$' + Number(v || 0).toFixed(2); }
 
+  // ── Points paused? (location-verified runs) ──────────────────────────────
+  function loadRunChecks() {
+    return req('/v1/me/run-checks').then(function (r) {
+      var box = $('rc-paused');
+      show('rc-paused', !!(r && r.paused));
+      if (!r || !r.paused) return;
+      clear(box);
+      box.appendChild(el('b', null, 'Run Points paused. '));
+      box.appendChild(document.createTextNode('Two runs this week didn’t check out with location. Complete ' + r.needed +
+        ' real runs (tap Bought it at the store, then Delivered with your friend) and points turn back on. Done so far: ' +
+        r.clean_runs + ' of ' + r.needed + '.'));
+    }).catch(function () {});
+  }
+
   // ── Cash out card-order money (Stripe's costs come out of it) ──────────────
   var coQuote = null, bankReady = false;
   function coLine(ul, label, amt) {
@@ -377,6 +391,7 @@
       $('c-bal').textContent = money(c.balance);
       $('c-held').textContent = c.held ? money(c.held) + ' set aside for orders in progress' : '';
       var b = $('cr-badge');
+      show('c-bonus', !c.has_loaded);
       if (!c.has_loaded) { b.textContent = 'Not started'; b.className = 'badge'; }
       else if (c.needs_reload) { b.textContent = 'Running low'; b.className = 'badge wait'; }
       else { b.textContent = 'Ready ✓'; b.className = 'badge ok'; }

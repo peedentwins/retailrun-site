@@ -168,6 +168,9 @@ details[open] > summary.sum::after{content:' ▴'}
 .activity li b{color:var(--paper);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #d-form .btn{margin-top:14px}
 .split{border:0;border-top:1px solid var(--line);margin:16px 0}
+.bonus{color:var(--go);font-weight:700;font-size:14px;margin:10px 0 0}
+.paused{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.paused b{color:var(--warn)}
 .scrolly{max-height:420px;overflow-y:auto}
 @media (min-width:880px){
   .ov-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
@@ -270,6 +273,7 @@ details[open] > summary.sum::after{content:' ▴'}
 
     <!-- ── Rewards ──────────────────────────────────────────────────────── -->
     <div class="panel hidden" role="tabpanel" id="panel-rewards" aria-labelledby="tab-rewards" tabindex="-1">
+      <div class="paused hidden" id="rc-paused" role="status"></div>
       <div class="two">
         <div>
           <div class="card" id="tier-card">
@@ -308,6 +312,7 @@ details[open] > summary.sum::after{content:' ▴'}
           <p class="big-money" id="c-bal">$0.00</p>
           <p class="small muted" id="c-held" style="margin:0"></p>
           <p class="small muted" style="margin:8px 0 0">When you pay your runner directly (Apple Cash, Venmo, Cash App, Zelle or PayPal), RetailRun's fee comes from this credit: 10% of your items, never more than $1 an order. It's set aside when you order, used when the run is done, and back in your credit if the order is cancelled. Start with $10; we'll remind you to top up when it drops under $2.</p>
+          <p class="bonus hidden" id="c-bonus">+500 bonus Run Points the first time you load $10 or more</p>
           <p class="okmsg hidden" role="status" id="c-ok"></p>
           <p class="err hidden" role="alert" id="c-err"></p>
           <div class="row-btns">
