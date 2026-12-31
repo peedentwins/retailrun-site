@@ -811,6 +811,31 @@ a{color:inherit}
       </div>
     </div>
 
+    <div class="formula" id="flywheel">
+      <p class="eyebrow" style="margin:0 0 6px">How we keep both sides working</p>
+      <div class="frow">
+        <div class="fnum">1</div>
+        <div class="ftext"><b>RetailRun covers its running costs first.</b> Service fees and ad revenue pay for
+          the servers, support and the team that keep the app working for you.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">2</div>
+        <div class="ftext"><b>Then a set share goes to the <b class="tok">$RUN</b> liquidity pool.</b> Once running
+          costs are covered, <b><span data-fw="liquidity_pct">10</span>%</b> of fee and ad revenue is set aside
+          to add to the pool, along with <span data-fw="pod_pct">80</span>% of what we earn from Ronin's Proof of
+          Distribution and <span data-fw="royalty_pct">50</span>% of NFT royalties. A deeper pool means the
+          <b class="tok">$RUN</b> you earn stays usable.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">3</div>
+        <div class="ftext"><b>What you earn is yours.</b> We don't cut bonuses to fund any of this, and there's no
+          lock-up on <b class="tok">$RUN</b> you've claimed: hold it, use it in the app or sell it, your call.
+          (Points from fake runs are removed before they ever become <b class="tok">$RUN</b>.)</div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Added to the pool so far: <b id="fw-total">—</b>.
+        This is liquidity so earned rewards stay usable. It isn't a buyback, a dividend or a share of profits.</p>
+    </div>
+
     <div class="gov">
       <p class="gov-t">Straight talk about governance</p>
       <p class="card-b" style="margin:0">
@@ -908,5 +933,20 @@ a{color:inherit}
 </footer>
 
 <script src="/chat.js" defer></script>
+<script>
+(function () {
+  fetch('https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws/v1/flywheel')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-fw]'), function (el) {
+        var v = d[el.getAttribute('data-fw')]; if (v != null) el.textContent = String(Math.round(v * 10) / 10);
+      });
+      var t = document.getElementById('fw-total');
+      if (t) t.textContent = '$' + Number(d.added_to_pool_usd || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
