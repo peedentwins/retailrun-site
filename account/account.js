@@ -392,6 +392,8 @@
       $('c-held').textContent = c.held ? money(c.held) + ' set aside for orders in progress' : '';
       var b = $('cr-badge');
       show('c-bonus', !c.has_loaded);
+      show('c-refund', c.balance > 0); $('c-refund').textContent = 'Refund my ' + money(c.balance) + ' unused credit';
+      creditNow = c;
       if (!c.has_loaded) { b.textContent = 'Not started'; b.className = 'badge'; }
       else if (c.needs_reload) { b.textContent = 'Running low'; b.className = 'badge wait'; }
       else { b.textContent = 'Ready ✓'; b.className = 'badge ok'; }
@@ -414,6 +416,22 @@
         })
         .catch(function (e) { msg('c-err', e.message); btn.disabled = false; btn.textContent = label; });
     });
+  });
+  var creditNow = null;
+  $('c-refund').addEventListener('click', function () {
+    var c = creditNow; if (!c || !(c.balance > 0)) return;
+    var text = 'Refund ' + money(c.balance) + ' to your card?\n\nIt usually shows up within 5 to 10 business days.' +
+      (c.held ? ' The ' + money(c.held) + ' set aside for orders in progress comes back to your credit when they finish.' : '') +
+      ' If you haven’t used credit on a run yet, the 500-point load bonus is taken back.';
+    if (!window.confirm(text)) return;
+    var b = this; b.disabled = true; msg('c-err', ''); msg('c-ok', '');
+    req('/v1/credit/refund', { method: 'POST' })
+      .then(function (r) {
+        msg('c-ok', money(r.refunded) + ' is going back to your card.' +
+          (r.partial ? ' Part of it couldn’t be refunded automatically; RetailRun support will sort it out.' : ''));
+      })
+      .catch(function (e) { msg('c-err', e.message); })
+      .then(function () { b.disabled = false; loadCredit(); });
   });
   // Back from Stripe's page: ?credit=<session id> (or =cancelled).
   function creditReturn() {
