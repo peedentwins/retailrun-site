@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Join RetailRun</title>
-<meta name="description" content="You were invited to RetailRun. Use the creator code when you sign up.">
+<meta name="description" content="You were invited to RetailRun. Use the code when you sign up.">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Join RetailRun">
-<meta property="og:description" content="You were invited to RetailRun. Use the creator code when you sign up.">
+<meta property="og:description" content="A friend invited you to RetailRun. Use the code when you sign up.">
 <meta property="og:image" content="logo-mark-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -378,7 +378,7 @@ a{color:inherit}
         <p class="card-b">When someone you know is at a store, ask them to grab what you need. You earn Run Points too.</p>
       </div>
     </div>
-    <p class="regular">The person who shared this code earns RetailRun rewards when you join and complete a few orders.</p>
+    <p class="regular">The person who shared this earns RetailRun rewards when you join and complete your first run or order, and you'll both earn points on your first run together.</p>
   </div>
 </section>
 
@@ -392,12 +392,24 @@ a{color:inherit}
   if (!code) { codeEl.textContent = 'No code'; state.textContent = 'This link is missing its code. Ask for the link again.'; return; }
   codeEl.textContent = code;
   document.getElementById('open').href = 'retailrun://join?c=' + encodeURIComponent(code);
-  fetch('https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws/v1/creators/code/' + encodeURIComponent(code))
+  var API = 'https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws';
+  // A friend's invite (RR-…) connects you and can put you straight into their
+  // circle; anything else is a creator code.
+  var isFriend = /^RR-/.test(code);
+  fetch(API + (isFriend ? '/v1/invites/' + encodeURIComponent(code) + '/preview'
+                        : '/v1/creators/code/' + encodeURIComponent(code)))
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d) return;
-      if (d.valid) { from.textContent = d.first_name + ' invited you. Use this code when you sign up:'; }
-      else { state.textContent = "This code isn't active right now. You can still join RetailRun without it."; }
+      if (d.valid) {
+        from.textContent = isFriend && d.circle_name
+          ? d.first_name + ' invited you to their ' + d.circle_name + ' circle. Use this code when you sign up:'
+          : d.first_name + ' invited you. Use this code when you sign up:';
+      } else {
+        state.textContent = isFriend
+          ? (d.reason || "This invite isn't active.") + ' You can still join RetailRun without it.'
+          : "This code isn't active right now. You can still join RetailRun without it.";
+      }
     })
     .catch(function () {});
 })();
