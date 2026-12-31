@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start a run | RetailRun</title>
+<meta name="description" content="Run for your circle from your phone's browser: tell your people you're at the store, take their orders and drop them off.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0F;--ink-2:#101018;--ink-3:#171722;--paper:#F5F7FB;
+  --dim:rgba(245,247,251,.62);--faint:rgba(245,247,251,.34);--line:rgba(245,247,251,.12);
+  --go:#99d63a;--near:#2078fa;--near-text:#4A92FF;--warn:#F59E0B;--bad:#F25C54;
+  --display:'Archivo',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--near);outline-offset:3px;border-radius:6px}
+.nav{position:sticky;top:0;z-index:5;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:560px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:10px}
+.mark{height:22px;width:auto}
+.nav-name{font-family:var(--display);font-variation-settings:'wdth' 100,'wght' 650;font-size:18px;letter-spacing:-.015em}
+.wm-a{color:var(--near)}.wm-b{color:var(--go)}
+main{max-width:560px;margin:0 auto;padding:18px 18px 60px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
+h1{font-family:var(--display);font-variation-settings:'wdth' 108,'wght' 800;font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h1 em{font-style:normal;color:var(--go)}
+h2{font-family:var(--display);font-variation-settings:'wght' 750;font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 14px}
+.note{background:var(--ink-3);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0 0;color:var(--paper)}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item input{width:22px;height:22px;accent-color:var(--go);flex:none}
+.item .n{flex:1}
+.item .p{font-weight:600}
+.est{font-size:12px;color:var(--dim)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--dim)}
+.row.total{color:var(--paper);font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.tips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.tips button{flex:1;min-width:64px;background:var(--ink-3);border:1px solid var(--line);color:var(--paper);border-radius:12px;padding:10px 0;font-weight:600;cursor:pointer}
+.tips button.on{border-color:var(--go);color:var(--go)}
+label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
+input[type=text],input[type=email],input[type=password]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--dim);font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--go);flex:none;margin-top:1px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--body)}
+.btn-go{background:var(--go);color:#08140A}
+.btn-blue{background:#1A66E0;color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
+.btn:disabled{opacity:.5;cursor:default}
+.gap{height:10px}
+.seg{display:flex;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:4px}
+.seg button{flex:1;background:none;border:0;color:var(--dim);padding:9px;border-radius:9px;font-weight:600;cursor:pointer;font-family:var(--body);font-size:14px}
+.seg button.on{background:var(--ink-2);color:var(--paper)}
+.err{color:var(--bad);font-size:14px;margin:10px 0 0}
+.ok{color:var(--go)}
+.muted{color:var(--dim)} .small{font-size:13px}
+.steps{list-style:none;padding:0;margin:6px 0 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:7px 0;color:var(--dim)}
+.steps li .d{width:12px;height:12px;border-radius:50%;border:2px solid var(--faint);flex:none}
+.steps li.done{color:var(--paper)} .steps li.done .d{background:var(--go);border-color:var(--go)}
+.steps li.now{color:var(--paper);font-weight:600} .steps li.now .d{border-color:var(--go)}
+.app{border:1px solid rgba(153,214,58,.35);background:linear-gradient(180deg,rgba(153,214,58,.08),rgba(32,120,250,.05))}
+.perk{display:flex;gap:10px;padding:5px 0}
+.perk b{color:var(--go);min-width:62px;font-family:var(--display)}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:' +';color:var(--go)}
+details[open] summary::after{content:' –'}
+details p{color:var(--dim);font-size:15px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--ink-3);border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;color:var(--paper);cursor:pointer;font-family:var(--body);font-size:16px}
+.opt[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.opt b{display:block;margin-bottom:2px}
+.opt > span{display:block;color:var(--dim);font-size:14px}
+.amts{display:flex;gap:8px;margin:10px 0 0}
+.amts button{flex:1;background:var(--ink-3);border:1px solid var(--go);color:var(--go);border-radius:12px;padding:11px 0;font-weight:700;cursor:pointer;font-family:var(--body);font-size:15px}
+.payrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.payrow:last-child{border-bottom:0}
+.payrow .who{min-width:0}
+.payrow .who b{display:block}
+.payrow .who span{color:var(--dim);font-size:13px;word-break:break-all}
+.payrow a,.payrow button{flex:none;background:var(--go);color:#08140A;border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;font-family:var(--body)}
+.due{font-family:var(--display);font-variation-settings:'wght' 800;font-size:28px;margin:2px 0 6px}
+.store{display:block;width:100%;text-align:left;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:6px 0;color:var(--paper);cursor:pointer;font-family:var(--body);font-size:15px}
+.store[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.store small{display:block;color:var(--dim);font-size:13px}
+.store .menu{color:var(--go)} .store .nomenu{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chips button{background:var(--ink-3);border:1px solid var(--line);color:var(--paper);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;font-family:var(--body)}
+.chips button.on{border-color:var(--go);color:var(--go)}
+.person{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--paper);font-size:15px;margin:0}
+.person:last-child{border-bottom:0}
+.person input{width:20px;height:20px;accent-color:var(--go);flex:none}
+.person .why{margin-left:auto;color:var(--dim);font-size:12px;text-align:right}
+.ord{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.ord.new{border-color:var(--go)}
+.ord-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ord-h b{font-size:17px}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.li2{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li2:last-child{border-bottom:0}
+.li2 input[type=checkbox]{width:20px;height:20px;accent-color:var(--go);flex:none}
+.li2 .nm{flex:1;min-width:0}
+.li2 input.pr{width:84px;background:var(--ink-3);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--paper);font-size:15px;text-align:right}
+.li2 .pr.hit{border-color:var(--go)}
+.li2.off .nm{color:var(--faint);text-decoration:line-through}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .btn{padding:12px}
+input[type=search],input[type=number]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--go);margin-right:6px;vertical-align:1px}
+.hidden{display:none !important}
+.foot{max-width:560px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-size:12px}
+.foot a{color:var(--dim)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--faint);border-top-color:var(--go);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:1000;background:#F5F7FB;color:#0A0A0F;padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav"><div class="nav-in">
+  <a href="../index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none">
+    <img class="mark" src="../logo-mark.png" alt="" width="32" height="22">
+    <span class="nav-name"><span class="wm-a">retail</span><span class="wm-b">run</span></span>
+  </a>
+  <a href="../account/" style="margin-left:auto;color:var(--dim);font-size:14px">Your account</a>
+</div></nav>
+
+<main id="main">
+  <p class="muted" id="loading"><span class="spinner"></span>Loading…</p>
+
+  <!-- Sign in -->
+  <section id="s-signin" class="hidden">
+    <p class="eyebrow">Run from your browser</p>
+    <h1>Going to the store? <em>Take your people's orders.</em></h1>
+    <p class="sub">For Android and anyone without the iPhone app. Sign in with your RetailRun account.</p>
+    <div class="card">
+      <div class="seg" id="mode">
+        <button type="button" data-m="have" class="on">I have an account</button>
+        <button type="button" data-m="new">I'm new</button>
+      </div>
+      <div id="f-name" class="hidden"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="100"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="255">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" maxlength="128">
+      <div class="gap"></div>
+      <button class="btn btn-go" id="signin" type="button">Continue</button>
+      <p class="err hidden" role="alert" id="in-err"></p>
+    </div>
+  </section>
+
+  <!-- Start a run -->
+  <section id="s-start" class="hidden">
+    <p class="eyebrow">Start a run</p>
+    <h1>Where are you going?</h1>
+    <div class="card">
+      <h2>Store</h2>
+      <button class="btn btn-ghost" id="near" type="button">Stores near me</button>
+      <label for="q">Or search</label>
+      <input id="q" type="search" placeholder="Starbucks Perris" autocomplete="off" maxlength="80">
+      <div id="stores" style="margin-top:8px"></div>
+      <p class="muted small hidden" id="stores-none"></p>
+      <label class="check"><input type="checkbox" id="heading"><span>I'm on my way there, not there yet</span></label>
+    </div>
+    <div class="card">
+      <h2>Who should hear about it?</h2>
+      <div class="chips" id="circles"></div>
+      <div id="people"></div>
+      <p class="muted small hidden" id="people-none">You're not connected with anyone yet. Invite people from <a href="../account/">your account</a> or the app, or just start the run and text your order link.</p>
+    </div>
+    <div class="card">
+      <h2>Taking orders for</h2>
+      <div class="tips" id="window">
+        <button type="button" data-w="5">5 min</button>
+        <button type="button" data-w="10" class="on">10 min</button>
+        <button type="button" data-w="15">15 min</button>
+        <button type="button" data-w="30">30 min</button>
+      </div>
+      <label for="note">Note (optional)</label>
+      <input id="note" type="text" maxlength="140" placeholder="Grabbing coffee, want anything?">
+    </div>
+    <button class="btn btn-go" id="go" type="button" disabled>Pick a store</button>
+    <p class="err hidden" role="alert" id="start-err"></p>
+    <p class="muted small" style="margin-top:14px">Your people get the usual RetailRun notification, and you get a link to text anyone else. Runs earn Run Points when your phone's location backs them up, so allow location when the browser asks.</p>
+  </section>
+
+  <!-- Your run -->
+  <section id="s-run" class="hidden">
+    <p class="eyebrow"><span class="live" id="live-dot"></span><span id="run-eyebrow">Your run</span></p>
+    <h1 id="run-title"></h1>
+    <p class="sub" id="run-sub"></p>
+    <div class="acts" style="margin-top:0">
+      <button class="btn btn-go" id="share" type="button">Text an order link</button>
+      <button class="btn btn-ghost" id="close" type="button">Stop taking orders</button>
+    </div>
+    <p class="muted small hidden" id="share-msg"></p>
+    <p class="muted small" id="keep-open" style="margin:12px 0 0">Keep this page open during your run: new orders show up here, and your phone buzzes.</p>
+    <div class="card hidden" id="scan-card">
+      <h2>Scan the receipt</h2>
+      <p class="muted small" style="margin:0 0 10px">One photo fills in the real prices for every order. Check them, then tap Bought it.</p>
+      <label class="btn btn-ghost" for="scan" style="margin:0;color:var(--paper);font-size:16px">Take a photo of the receipt</label>
+      <input id="scan" type="file" accept="image/*" capture="environment" class="hidden">
+      <p class="small hidden" id="scan-msg" style="margin:8px 0 0"></p>
+    </div>
+    <div id="orders"></div>
+    <p class="muted hidden" id="no-orders">No orders yet. Text your link to get them in.</p>
+    <p class="err hidden" role="alert" id="run-err"></p>
+    <div class="gap"></div>
+    <button class="btn btn-ghost hidden" id="new-run" type="button">Start a new run</button>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>RetailRun is a Defient Co. product. Location is only read when you tap Stores near me, Bought it or Delivered, to show nearby stores and back up your runs for Run Points.
+  <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../support.html">Help</a> · <a href="mailto:support@retailrun.app">support@retailrun.app</a></p>
+</footer>
+<script src="run.js"></script>
+</body>
+</html>

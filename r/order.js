@@ -515,7 +515,7 @@
     if (r.first_request_points) $('perk-first').textContent = ', plus ' + r.first_request_points + ' on your first';
     if (!r.app_bonus_points) $('perk-bonus').parentNode.classList.add('hidden');
     if (isAndroid) {
-      $('app-android').textContent = 'RetailRun for Android is on the way. Until then, order from your friends\u2019 links like this one: your Run Points, orders and credit are all saved to your account.';
+      $('app-android').textContent = 'RetailRun for Android is on the way. Until then, order from your friends\u2019 links like this one, or run for your own people at retailrun.app/run. Your Run Points, orders and credit are all saved to your account.';
     } else if (run.download_url) {
       var a = $('app-get');
       if (/^https:\/\//i.test(String(run.download_url))) { a.href = run.download_url; show('app-get', true); }
