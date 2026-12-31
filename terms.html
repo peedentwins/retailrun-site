@@ -363,7 +363,7 @@ a{color:inherit}
 
 <section class="band">
   <div class="wrap legal">
-    <p class="updated">Effective December 29, 2026</p>
+    <p class="updated">Effective December 30, 2026</p>
 
     <p>These terms are an agreement between you and Defient Co., the company
     that makes RetailRun ("RetailRun", "we", "us"). They cover the RetailRun app
@@ -408,18 +408,36 @@ a{color:inherit}
       <tr><td>Tip</td><td>Set by the requester</td><td>The runner, 100%</td></tr>
       <tr><td>Service fee</td><td>10% of the item subtotal, never more than $1.00 per order</td><td>RetailRun</td></tr>
       <tr><td>Card processing fee</td><td>Covers the card processor's cost (card orders only)</td><td>Stripe</td></tr>
+      <tr><td>Cash-out costs</td><td>Runners on card orders only, taken out of each cash-out: $0.25 + 0.25% per cash-out, plus $2.00 on the first cash-out in a calendar month. Shown before the runner confirms.</td><td>Stripe's payout costs</td></tr>
       <tr><td>Gas money</td><td>Ask for something only, if the runner takes it: a per-mile rate for the drive to the store and on to the requester (currently 21¢ a mile, never more than $3.15), shown before the request is sent</td><td>The runner, 100%</td></tr>
       <tr><td>Network fee</td><td>A small amount of RON per transfer (crypto orders only)</td><td>The Ronin network</td></tr>
     </table></div>
     <ul>
-      <li>Card payments and runner payouts are handled by Stripe. Runners must set up a Stripe payout account and agree to the <a href="https://stripe.com/connect-account/legal" target="_blank" rel="noopener">Stripe Connected Account Agreement</a> to be paid.</li>
-      <li><b>When runners are paid.</b> A runner's share of a card order (reimbursement for the items and tax, plus 100% of the tip) is sent when the requester confirms they received the order, or automatically 24 hours after the runner marks it handed over if the requester doesn't respond. A runner's first 5 card payouts are held for 7 days after the order is confirmed. Once a payout is sent, Stripe deposits it into the runner's bank account on its usual schedule.</li>
+      <li><b>Ways to pay.</b> A requester can pay their runner directly (see below), pay by card or Apple Pay through RetailRun, or pay with crypto (section 5).</li>
+      <li>Card payments and runner payouts for card orders are handled by Stripe. To be paid for card orders, runners must set up a Stripe payout account and agree to the <a href="https://stripe.com/connect-account/legal" target="_blank" rel="noopener">Stripe Connected Account Agreement</a>.</li>
+      <li><b>When runners are paid for card orders.</b> A runner's share of a card order (reimbursement for the items and tax, plus 100% of the tip) becomes ready to cash out when the requester confirms they received the order, or automatically 24 hours after the runner marks it handed over if the requester doesn't respond. A runner's first 5 are held for 7 days after the order is confirmed. Runners cash out from the app or the website. Stripe's payout costs (in the table above) come out of each cash-out, and a cash-out is only possible when the money ready is more than those costs. Once sent, Stripe deposits it into the runner's bank account on its usual schedule.</li>
       <li><b>Held and frozen payouts.</b> We may hold a payout, or pause an account, while we review a payment dispute or activity that looks like fraud. If a card payment is disputed after a runner was paid, we may recover that payout from the runner's Stripe balance or future payouts.</li>
-      <li>Requested runs ("Ask for something") add a $0.25 price-lookup fee to the service fee. The requester's card is saved when the request is sent and held only once someone accepts it. The hold allows for the most gas money could be.</li>
+      <li>Requested runs ("Ask for something") add a $0.25 price-lookup fee to the service fee. Paying by card: the requester's card is saved when the request is sent and held only once someone accepts it, and the hold allows for the most gas money could be. Paying directly: the fee is set aside from RetailRun credit when someone accepts; if that runner hasn't added a payment app, the requester's saved card is used instead.</li>
       <li>A runner may set a time when ordering for their run closes. Orders after that time aren't accepted.</li>
       <li>If you save a card and tap “Order my usual”, that tap places the order and the card hold, just like checking out. You can cancel until your runner buys the items.</li>
-      <li>Runners pay no RetailRun fees. Runners are responsible for any taxes that apply to tips or other amounts they receive.</li>
+      <li>Runners pay no RetailRun fees. Runners who cash out card-order money cover Stripe's payout costs, as shown above. Runners are responsible for any taxes that apply to tips or other amounts they receive.</li>
       <li>We may change our fees in the future. We'll tell you before a change applies to your orders.</li>
+    </ul>
+
+    <h3 id="direct">Paying your runner directly</h3>
+    <ul>
+      <li>If a runner adds Apple Cash, Venmo, Cash App, Zelle or PayPal in their profile, a requester can choose to pay them directly. After the runner buys the items, the requester sees the exact amount (the receipt plus the tip) and pays the runner in that app. The runner's payment details are shown only to people whose order they've bought.</li>
+      <li>Those payments happen between the two of you in another company's app, under that app's terms. <b>RetailRun never receives, holds or sends that money</b>, can't see it, and can't refund or reverse it.</li>
+      <li>The requester taps “I paid” and the runner taps “Got it” when the money arrives. The runner hands over the order only after that. If a runner reports that a payment never arrived, we'll look into it with both people, and the requester can only pay by card until it's sorted out.</li>
+      <li>RetailRun's service fee on a direct order is paid from RetailRun credit (below).</li>
+    </ul>
+
+    <h3 id="credit">RetailRun credit</h3>
+    <ul>
+      <li>Credit is optional. You can load from $5 to $100 at a time, by card or Apple Pay. It can only be used to pay RetailRun's service fee on direct orders, has no other cash value, and can't be transferred or sold.</li>
+      <li>When you place a direct order, its fee is set aside from your credit. It becomes RetailRun's only when the run is completed, and goes back to your credit if the order is cancelled or declined. If a direct payment is disputed, the fee may stay set aside until we've looked into it.</li>
+      <li><b>Refunds.</b> You can have all your unused credit refunded to the card it came from at any time, in the app or on the website. Fees set aside for orders still in progress are refunded once those orders finish.</li>
+      <li>The first time you load $10 or more you get a one-time Run Points bonus. If you refund your credit before using any of it on a completed run, the bonus is removed. Using the same card on more than one account doesn't earn the bonus again.</li>
     </ul>
 
     <h2>5. Crypto payments (optional)</h2>
@@ -467,6 +485,7 @@ a{color:inherit}
       <li>You earn Run Points for completing runs, requests and other activity. <b>Run Points have no cash value</b>, can't be bought, sold or transferred, and aren't your property.</li>
       <li>Seasons, tiers, boosts and any future token rewards are promotional. We may change, pause or end them, including retiring a boost, and we'll tell you about changes in the app.</li>
       <li>Any future $RUN token distribution will have its own published rules and eligibility requirements, and may not be available in every place. Rewards are not an investment and come with no promise of value.</li>
+      <li><b>Points need a real run.</b> When a run completes, we check it using the location the app records at three moments: the runner tapping “Bought it” (compared with the store), the runner tapping “Delivered” (compared with the requester's phone), and the requester confirming. A run that doesn't check out still completes normally, but neither person earns points for it. If two of your runs don't check out within 7 days, your points are paused until you complete 3 runs that do. Without location, a run earns no points but doesn't count against you. Tips paid directly between people earn no points.</li>
       <li>We may remove points or rewards earned through fraud, self-dealing or breaking these terms.</li>
     </ul>
 
