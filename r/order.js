@@ -33,6 +33,12 @@
   var run = null, chosen = {}, tip = 15, quote = null, order = null;
   var pollTimer = null, stripe = null, elements = null, mode = 'new', started = false, quoteSeq = 0;
   var isAndroid = /Android/i.test(navigator.userAgent);
+  var mc = /[?&]credit=([A-Za-z0-9_]{6,120})/.exec(location.search);
+  var creditReturn = mc ? mc[1] : '';
+  var LABELS = { apple_cash: 'Apple Cash', venmo: 'Venmo', cashapp: 'Cash App', zelle: 'Zelle', paypal: 'PayPal' };
+  var payChoice = 'direct', runDirect = null, dpInfo = null;
+  // Apple Cash can't be sent from an Android phone.
+  function usable(list) { return (list || []).filter(function (m) { return !(isAndroid && m === 'apple_cash'); }); }
 
   function req(path, opts) {
     opts = opts || {};
@@ -81,6 +87,10 @@
       .catch(function (e) { if (e.status === 401) { token = null; lsSet('rr_web_token', null); } });
     var pending = lsGet('rr_order_' + code);
     if (pending && token) { resumeOrder(Number(pending)); return; }
+    var saved = null;
+    try { saved = JSON.parse(lsGet('rr_resume_' + code) || 'null'); } catch (e) { saved = null; }
+    if (creditReturn) { try { history.replaceState(null, '', location.pathname + '?c=' + code); } catch (e) {} }
+    if (saved && token && d.open) { resumeCheckout(saved); return; }
     if (!d.open) {
       $('head-eyebrow').textContent = 'Run ended';
       $('closed-sub').textContent = runnerName() + "'s run at " + storeName +
@@ -102,7 +112,7 @@
     if (!run.items.length) { show('items-empty', true); return; }
     run.items.forEach(function (it) {
       var row = el('label', 'item');
-      var cb = document.createElement('input'); cb.type = 'checkbox';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!chosen[it.id];
       cb.addEventListener('change', function () {
         if (cb.checked) chosen[it.id] = it; else delete chosen[it.id];
         if (!started) { started = true; ev('checkout_start'); }
@@ -126,11 +136,11 @@
     var list = ids();
     var btn = $('to-account');
     if (!list.length) {
-      quote = null; show('quote', false); btn.disabled = true; btn.textContent = 'Choose items to continue'; return;
+      quote = null; show('quote', false); btn.disabled = true; btn.textContent = 'Choose items to continue'; return Promise.resolve();
     }
     var mySeq = ++quoteSeq;
     btn.disabled = true;
-    req('/v1/price/quote', { method: 'POST', body: { store_id: run.store.id, item_ids: list, tip_percent: tip } })
+    return req('/v1/price/quote', { method: 'POST', body: { store_id: run.store.id, item_ids: list, tip_percent: tip } })
       .then(function (q) {
         if (mySeq !== quoteSeq) return;
         quote = q; renderQuote($('quote'), q); show('quote', true);
@@ -205,10 +215,102 @@
         return req('/v1/r/' + code + '/claim', { method: 'POST', auth: true,
           body: { visitor_id: vid, connect: $('connect').checked } });
       })
-      .then(function () { return createOrder(); })
+      .then(function () { return chooseMethod(); })
       .catch(function (e) { err('acct-err', e.message); })
       .then(function () { btn.disabled = false; btn.textContent = 'Continue to payment'; });
   });
+
+  // ── 2b. Pay the runner directly, or by card ──────────────────────────────
+  function chooseMethod() {
+    return req('/v1/runs/' + run.announcement_id + '/direct', { auth: true }).then(function (d) {
+      runDirect = d;
+      var apps = usable(d.apps);
+      if (!d.accepts_direct || d.blocked || !apps.length) { payChoice = 'card'; return createOrder(); }
+      show('s-account', false); show('s-method', true); window.scrollTo(0, 0);
+      renderMethod();
+    }, function () { payChoice = 'card'; return createOrder(); });
+  }
+  function credit() { return (runDirect && runDirect.credit && runDirect.credit.balance) || 0; }
+  function fee() { return (quote && quote.service_fee) || 0; }
+  function renderMethod() {
+    var apps = usable(runDirect.apps).map(function (m) { return LABELS[m] || m; });
+    $('opt-direct-sub').textContent = 'With ' + apps.join(', ') + '. No card fee. RetailRun\u2019s ' + money(fee()) +
+      ' fee comes from your credit (you have ' + money(credit()) + ').';
+    var cardTotal = quote ? quote.total : 0;
+    $('opt-card-sub').textContent = money(cardTotal) + ' total, including card processing. Charged only once ' + runnerName() + ' buys your items.';
+    $('opt-direct').setAttribute('aria-pressed', payChoice === 'direct' ? 'true' : 'false');
+    $('opt-card').setAttribute('aria-pressed', payChoice === 'card' ? 'true' : 'false');
+    var box = clear($('m-summary'));
+    if (payChoice === 'direct' && quote) {
+      var toRunner = Math.round(((quote.subtotal || 0) + (quote.tax_amount || 0) + (quote.tip_amount || 0)) * 100) / 100;
+      function line(k, v, cls) { var r = el('div', 'row' + (cls ? ' ' + cls : '')); r.appendChild(el('span', '', k)); r.appendChild(el('span', '', v)); box.appendChild(r); }
+      line('Items', money(quote.subtotal)); line('Estimated sales tax', money(quote.tax_amount));
+      line('Tip for ' + runnerName(), money(quote.tip_amount));
+      line('RetailRun fee, from your credit', money(fee()));
+      line('You pay ' + runnerName() + ' (about)', money(toRunner), 'total');
+      box.appendChild(el('p', 'muted small', 'You pay the final amount after ' + runnerName() + ' buys your items, so anything they can\u2019t get comes off.'));
+    } else if (quote) { renderQuote(box, quote); }
+    var short = payChoice === 'direct' && credit() + 1e-9 < fee();
+    show('credit-box', short);
+    if (short) $('credit-msg').textContent = 'You need ' + money(fee()) + ' of credit to pay ' + runnerName() + ' directly. Add some and you\u2019ll come right back here.';
+    var go = $('m-go');
+    go.disabled = short;
+    go.textContent = short ? 'Add credit above, or pay by card' : (payChoice === 'direct' ? 'Place order' : 'Continue to card');
+    err('m-err', '');
+  }
+  $('opt-direct').addEventListener('click', function () { payChoice = 'direct'; renderMethod(); });
+  $('opt-card').addEventListener('click', function () { payChoice = 'card'; renderMethod(); });
+  $('back-acct').addEventListener('click', function () { show('s-method', false); show('s-account', true); });
+  each('#credit-box .amts button', function (b) {
+    b.addEventListener('click', function () {
+      var amt = Number(b.getAttribute('data-a'));
+      each('#credit-box .amts button', function (x) { x.disabled = true; });
+      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), tip: tip, choice: 'direct', at: Date.now() }));
+      ev('credit_start');
+      req('/v1/credit/checkout', { method: 'POST', auth: true, body: { amount_dollars: amt, return_code: code } })
+        .then(function (d) { location.href = d.checkout_url; })
+        .catch(function (e) { err('m-err', e.message); each('#credit-box .amts button', function (x) { x.disabled = false; }); });
+    });
+  });
+  $('m-go').addEventListener('click', function () {
+    var b = $('m-go'); b.disabled = true; err('m-err', '');
+    var p = payChoice === 'direct' ? createDirectOrder() : createOrder();
+    p.catch(function (e) {
+      err('m-err', e.message);
+      if (e.status === 402) req('/v1/runs/' + run.announcement_id + '/direct', { auth: true }).then(function (d) { runDirect = d; renderMethod(); });
+    }).then(function () { b.disabled = false; });
+  });
+  function createDirectOrder() {
+    return req('/v1/orders', { method: 'POST', auth: true, body: {
+      store_id: run.store.id, item_ids: ids(), requester_id: me.id,
+      announcement_id: run.announcement_id, tip_percent: tip, pay_method: 'direct' } })
+      .then(function (o) {
+        order = o; lsSet('rr_order_' + code, o.id); lsSet('rr_resume_' + code, null);
+        ev('order_placed', o.id);
+        goStatus();
+      });
+  }
+  // Back from Stripe's credit page: add the credit, put the order back as it was.
+  function resumeCheckout(saved) {
+    lsSet('rr_resume_' + code, null);
+    if (!saved || Date.now() - (saved.at || 0) > 3 * 3600 * 1000) { renderItems(); show('s-pick', true); return; }
+    (saved.ids || []).forEach(function (i) { run.items.forEach(function (it) { if (it.id === i) chosen[it.id] = it; }); });
+    tip = Number(saved.tip) || tip; started = true;
+    each('#tips button', function (x) { var on = Number(x.getAttribute('data-t')) === tip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    renderItems();
+    var added = /^cs_/.test(creditReturn)
+      ? req('/v1/credit/checkout/confirm', { method: 'POST', auth: true, body: { session_id: creditReturn } }).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([added, req('/v1/auth/me', { auth: true }), requote()]).then(function (res) {
+      me = res[1]; payChoice = saved.choice || 'direct';
+      if (!ids().length || !quote) { show('s-pick', true); return; }
+      return chooseMethod().then(function () {
+        if (res[0] && res[0].paid) { $('credit-msg').textContent = ''; }
+        if (res[0] && !res[0].paid) err('m-err', 'Stripe hasn\u2019t confirmed your credit yet. Give it a moment and tap Place order again.');
+        if (creditReturn === 'cancelled') err('m-err', 'No credit was added. You can add some, or pay by card.');
+      });
+    }).catch(function () { token = null; lsSet('rr_web_token', null); show('s-pick', true); });
+  }
 
   // ── 3. Order and pay ──────────────────────────────────────────────────────
   function createOrder() {
@@ -233,7 +335,7 @@
           $('hold-note').textContent = 'We hold up to ' + money(o.authorized_total || o.total) + ' on your card. You are only charged the real total once ' +
             runnerName() + ' buys your items, and anything they can’t get comes off.';
           $('pay-btn').textContent = 'Place order · ' + money(o.total);
-          show('s-account', false); show('s-pay', true); window.scrollTo(0, 0);
+          show('s-account', false); show('s-method', false); show('s-pay', true); window.scrollTo(0, 0);
         });
       });
   }
@@ -267,14 +369,14 @@
     }).catch(function () { lsSet('rr_order_' + code, null); if (run.open) { renderItems(); show('s-pick', true); } });
   }
   function goStatus() {
-    ['s-pick', 's-account', 's-pay', 's-closed'].forEach(function (s) { show(s, false); });
+    ['s-pick', 's-account', 's-method', 's-pay', 's-closed'].forEach(function (s) { show(s, false); });
     show('s-status', true); show('s-app', true);
     $('head-eyebrow').textContent = 'Your order';
     renderStatus();
     clearInterval(pollTimer);
     pollTimer = setInterval(function () {
       req('/v1/orders/' + order.id, { auth: true }).then(function (o) { order = o; renderStatus(); }).catch(function () {});
-    }, 15000);
+    }, 12000);
     window.scrollTo(0, 0);
   }
   function renderStatus() {
@@ -285,15 +387,26 @@
       accepted: 'They’ll buy your items next.', purchased: 'Your card is charged the real total now. On the way to you.',
       delivered: 'Got it? Confirm below so ' + who + ' gets paid and you both earn Run Points.',
       completed: 'Your Run Points are saved to your account.', cancelled: 'Nothing was charged.' };
+    var direct = order.pay_method === 'direct';
+    if (direct) {
+      subs.requested = 'When ' + who + ' buys your items, you\u2019ll pay them right here with the final amount.';
+      subs.accepted = subs.requested;
+      subs.purchased = 'Pay ' + who + ' below, then tell them how you paid.';
+      subs.delivered = 'Got it? Confirm below so you both earn Run Points.';
+      subs.cancelled = 'Nothing to pay. RetailRun\u2019s fee went back to your credit.';
+    }
     $('st-title').textContent = titles[s] || 'Your order';
     $('st-sub').textContent = subs[s] || '';
+    var payStep = direct && (s === 'purchased' || s === 'delivered');
+    show('st-direct', payStep && !!dpInfo);
+    if (payStep) loadDirect();
     var ul = clear($('st-steps')), idx = -1;
     STEPS.forEach(function (st, i) { if (st[0] === s) idx = i; });
     if (s !== 'cancelled') STEPS.forEach(function (st, i) {
       var li = el('li', i < idx || s === 'completed' ? 'done' : (i === idx ? 'now' : ''));
       li.appendChild(el('span', 'd')); li.appendChild(el('span', '', st[1])); ul.appendChild(li);
     });
-    show('st-confirm', s === 'delivered');
+    show('st-confirm', s === 'delivered' && (!direct || (dpInfo && dpInfo.pay_status === 'received')));
     show('st-cancel', s === 'requested' || s === 'accepted');
     var locDone = lsGet('rr_loc_' + order.id);
     show('st-loc', !locDone && ['requested', 'accepted', 'purchased'].indexOf(s) >= 0);
@@ -301,7 +414,13 @@
   }
   $('st-confirm').addEventListener('click', function () {
     var b = $('st-confirm'); b.disabled = true; err('st-err', '');
-    req('/v1/orders/' + order.id + '/complete', { method: 'POST', auth: true, body: { actor_id: order.requester_id } })
+    // Where you are when you confirm shows you met your runner, which is how
+    // runs earn Run Points. If location is off, the order still completes.
+    here().then(function (p) {
+      var body = { actor_id: order.requester_id };
+      if (p) { body.lat = p.lat; body.lng = p.lng; }
+      return req('/v1/orders/' + order.id + '/complete', { method: 'POST', auth: true, body: body });
+    })
       .then(function (o) { order = o; renderStatus(); })
       .catch(function (e) { err('st-err', e.status === 401 ? 'Please reopen this link and sign in again.' : e.message); })
       .then(function () { b.disabled = false; });
@@ -327,6 +446,67 @@
     { enableHighAccuracy: true, timeout: 15000 });
   });
 
+  function here() {
+    return new Promise(function (resolve) {
+      if (!navigator.geolocation) return resolve(null);
+      navigator.geolocation.getCurrentPosition(function (p) { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }); },
+        function () { resolve(null); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    });
+  }
+  var dpBusy = false;
+  function loadDirect() {
+    if (dpBusy) return; dpBusy = true;
+    req('/v1/orders/' + order.id + '/direct', { auth: true })
+      .then(function (d) {
+        var first = !dpInfo; dpInfo = d; renderDirect();
+        if (first || d.pay_status === 'received') { show('st-direct', true); show('st-confirm', order.status === 'delivered' && d.pay_status === 'received'); }
+      })
+      .catch(function () {}).then(function () { dpBusy = false; });
+  }
+  function renderDirect() {
+    var d = dpInfo, who = runnerName();
+    $('dp-due').textContent = money(d.amount_due);
+    var opts = (d.options || []).filter(function (o) { return !(isAndroid && o.method === 'apple_cash'); });
+    var box = clear($('dp-opts')), hows = [];
+    opts.forEach(function (o) {
+      var r = el('div', 'payrow'), w = el('div', 'who');
+      w.appendChild(el('b', '', o.label)); w.appendChild(el('span', '', o.display));
+      r.appendChild(w);
+      if (o.url && /^(https:|sms:)/.test(o.url)) {
+        var a = el('a', '', 'Open ' + o.label); a.href = o.url; a.target = '_blank'; a.rel = 'noopener';
+        r.appendChild(a);
+      } else if (o.copy) {
+        var cbtn = el('button', '', 'Copy'); cbtn.type = 'button';
+        cbtn.addEventListener('click', function () {
+          try { navigator.clipboard.writeText(o.copy); cbtn.textContent = 'Copied'; } catch (e) { cbtn.textContent = o.copy; }
+        });
+        r.appendChild(cbtn);
+      }
+      if (o.how) hows.push(o.how);
+      box.appendChild(r);
+    });
+    $('dp-how').textContent = hows.join(' ');
+    var paid = clear($('dp-paid'));
+    opts.forEach(function (o) {
+      var b = el('button', '', o.label); b.type = 'button';
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        req('/v1/orders/' + order.id + '/direct/paid', { method: 'POST', auth: true, body: { method: o.method } })
+          .then(function () { dpInfo.pay_status = 'sent'; dpInfo.pay_via = o.method; renderDirect(); })
+          .catch(function (e) { err('st-err', e.message); b.disabled = false; });
+      });
+      paid.appendChild(b);
+    });
+    var st = d.pay_status, state = $('dp-state'), msg = '';
+    if (st === 'sent') msg = 'You said you paid with ' + (LABELS[d.pay_via] || 'your app') + '. Waiting for ' + who + ' to confirm they got it.';
+    else if (st === 'received') msg = who + ' got your payment. Thanks!';
+    else if (st === 'disputed') msg = who + ' says the payment hasn\u2019t arrived. Check with them, or email support@retailrun.app.';
+    state.textContent = msg; state.className = 'small' + (st === 'received' ? ' ok' : '') + (msg ? '' : ' hidden');
+    var open = st !== 'sent' && st !== 'received';
+    show('dp-opts', open); show('dp-mark', open); show('dp-how', open && hows.length > 0);
+    show('dp-due', st !== 'received');
+  }
+
   // ── Get the app ───────────────────────────────────────────────────────────
   function setupApp() {
     var r = run.rewards || {};
@@ -335,7 +515,7 @@
     if (r.first_request_points) $('perk-first').textContent = ', plus ' + r.first_request_points + ' on your first';
     if (!r.app_bonus_points) $('perk-bonus').parentNode.classList.add('hidden');
     if (isAndroid) {
-      $('app-android').textContent = 'RetailRun for Android is on the way. Your points and orders are already saved to your account.';
+      $('app-android').textContent = 'RetailRun for Android is on the way. Until then, order from your friends\u2019 links like this one: your Run Points, orders and credit are all saved to your account.';
     } else if (run.download_url) {
       var a = $('app-get');
       if (/^https:\/\//i.test(String(run.download_url))) { a.href = run.download_url; show('app-get', true); }
