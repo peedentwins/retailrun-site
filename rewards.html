@@ -828,12 +828,21 @@ a{color:inherit}
       </div>
       <div class="frow">
         <div class="fnum">3</div>
+        <div class="ftext"><b>Then some of what's left buys <b class="tok">$RUN</b> for rewards.</b> After running
+          costs and the pool share, <span data-fw="buyback_pct">10</span>% of what's left is used to buy
+          <b class="tok">$RUN</b> on the market. It goes back to the community: into the season reward pool,
+          bonuses and partner campaigns, with some burned. Rewards end up funded by real revenue, not only by
+          new supply.</div>
+      </div>
+      <div class="frow">
+        <div class="fnum">4</div>
         <div class="ftext"><b>What you earn is yours.</b> We don't cut bonuses to fund any of this, and there's no
           lock-up on <b class="tok">$RUN</b> you've claimed: hold it, use it in the app or sell it, your call.
           (Points from fake runs are removed before they ever become <b class="tok">$RUN</b>.)</div>
       </div>
       <p class="small muted" style="margin:12px 0 0">Added to the pool so far: <b id="fw-total">—</b>.
-        This is liquidity so earned rewards stay usable. It isn't a buyback, a dividend or a share of profits.</p>
+        Bought for rewards so far: <b id="fw-bought">—</b><span id="fw-burned"></span>.
+        None of this is a dividend or a share of profits; it keeps earned rewards usable and funded.</p>
     </div>
 
     <div class="gov">
@@ -944,6 +953,10 @@ a{color:inherit}
       });
       var t = document.getElementById('fw-total');
       if (t) t.textContent = '$' + Number(d.added_to_pool_usd || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var b = document.getElementById('fw-bought');
+      if (b) b.textContent = Number(d.bought_for_rewards_run || 0).toLocaleString() + ' $RUN';
+      var bn = document.getElementById('fw-burned');
+      if (bn && d.burned_run > 0) bn.textContent = ', plus ' + Number(d.burned_run).toLocaleString() + ' $RUN burned';
     })
     .catch(function () {});
 })();
