@@ -81,6 +81,10 @@
       $('who').textContent = 'Signed in as ' + u.email;
       view('dash');
       loadPoints(); loadSeasonInfo(); loadPayouts(); loadCredit(); loadHandles(); loadRunChecks(); loadWallet(); loadSeason(); loadChain();
+      loadOrders();
+      // Came here to sign in on the way to an order: go back to it.
+      var nx = /[?&]next=([^&]+)/.exec(location.search);
+      if (nx) { var dest = decodeURIComponent(nx[1]); if (/^\/r\/\?o=\d+$/.test(dest)) { location.href = dest; } }
     }).catch(function () { signOut(); });
   }
 
@@ -245,7 +249,7 @@
   }
 
   // ── Tabs ──────────────────────────────────────────────────────────────────
-  var TABS = ['overview', 'rewards', 'payouts', 'wallet', 'account'];
+  var TABS = ['overview', 'orders', 'rewards', 'payouts', 'wallet', 'account'];
   function openTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'overview';
     TABS.forEach(function (t) {
@@ -273,6 +277,49 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) {
     b.addEventListener('click', function () { openTab(b.getAttribute('data-goto'), true); });
   });
+
+  // ── Orders (Jan 1 2027) ─────────────────────────────────────────────────────
+  // The requester's own orders, with what (if anything) they need to do next.
+  var STATUS_TXT = { requested: 'Sent', accepted: 'Runner on it', purchased: 'Bought', delivered: 'Dropped off',
+                     completed: 'Done', cancelled: 'Cancelled', declined: 'Declined' };
+  function nextStep(o) {
+    var who = String(o.runner_name || 'your runner').split(' ')[0];
+    if (o.status === 'accepted' && o.approval_status === 'pending') return 'Approve the new total';
+    if (o.status === 'purchased' && o.pay_method === 'direct' && o.payment_status !== 'direct_paid' && o.payment_status !== 'direct_sent') return 'Pay ' + who;
+    if (o.status === 'purchased' && o.pay_method === 'crypto' && !o.crypto_tx) return 'Pay ' + who + ' in crypto';
+    if (o.status === 'delivered') return 'Confirm you got it';
+    if (o.status === 'purchased' && o.runner_here_at) return who + ' is outside';
+    return null;
+  }
+  var ordersTimer = null;
+  function loadOrders() {
+    return req('/v1/orders?role=requester&limit=50').then(function (d) {
+      var list = ((d && d.orders) || []).filter(function (o) { return me && o.requester_id === me.id; });
+      var box = $('o-list'); box.textContent = '';
+      show('o-empty', list.length === 0); msg('o-err', '');
+      var live = 0, act = 0;
+      list.forEach(function (o) {
+        var step = nextStep(o);
+        if (['requested', 'accepted', 'purchased', 'delivered'].indexOf(o.status) >= 0) live += 1;
+        if (step) act += 1;
+        var a = el('a', 'ord' + (step ? ' act' : '')); a.href = '/r/?o=' + o.id;
+        var top = el('div', 'ord-top');
+        top.appendChild(el('b', null, (o.store_name || 'Order') + ' \u00b7 #' + o.id));
+        var done = o.status === 'completed' || o.status === 'cancelled' || o.status === 'declined';
+        top.appendChild(el('span', 'badge' + (step ? ' ok' : done ? '' : ' wait'), STATUS_TXT[o.status] || o.status));
+        a.appendChild(top);
+        var names = (o.items || []).map(function (i) { return i.name + (i.note ? ' (' + i.note + ')' : ''); }).join(', ');
+        var when = o.created_at ? new Date(o.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+        a.appendChild(el('p', 'ord-items', names + ' \u00b7 $' + Number(o.total || 0).toFixed(2) + (o.runner_name ? ' \u00b7 ' + o.runner_name : '') + (when ? ' \u00b7 ' + when : '')));
+        if (step) a.appendChild(el('span', 'ord-act', step));
+        box.appendChild(a);
+      });
+      $('o-count').textContent = live ? live + ' in progress' : list.length + ' total';
+      show('orders-dot', act > 0);
+      clearTimeout(ordersTimer);
+      if (live) ordersTimer = setTimeout(function () { if (token) loadOrders(); }, 15000);
+    }).catch(function (e) { msg('o-err', e.message); });
+  }
 
   // ── Getting paid (runner payouts through Stripe) ───────────────────────────
   // Same endpoints as the app's Profile. Checking the status also sends any

@@ -51,6 +51,14 @@ h2{font-family:var(--display);font-variation-settings:'wght' 750;font-size:19px;
 .badge{margin-left:auto;font:600 12px/1 var(--body);padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 .badge.ok{color:var(--go);border-color:rgba(153,214,58,.45)}
 .badge.wait{color:var(--warn);border-color:rgba(245,158,11,.45)}
+.tab-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--go);margin-left:4px;vertical-align:middle}
+.ord{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--ink-3)}
+.ord:hover{border-color:rgba(245,247,251,.28)}
+.ord.act{border-color:rgba(153,214,58,.6);box-shadow:0 0 0 1px rgba(153,214,58,.25)}
+.ord-top{display:flex;align-items:center;gap:8px}
+.ord-top b{font-size:15px}
+.ord-items{color:var(--dim);font-size:14px;margin:4px 0 0}
+.ord-act{display:inline-block;margin-top:8px;background:var(--go);color:#0A1403;border-radius:999px;padding:7px 12px;font:700 13px/1 var(--body)}
 label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
 input[type=email],input[type=password],input[type=text]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px;font-family:var(--body)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--body);margin-top:12px}
@@ -248,6 +256,7 @@ label.check input{width:20px;height:20px;accent-color:var(--go);margin:0}
 
     <div class="tabs" role="tablist" aria-label="Account sections" id="tabs">
       <button role="tab" type="button" id="tab-overview" aria-controls="panel-overview" data-tab="overview">Overview</button>
+      <button role="tab" type="button" id="tab-orders" aria-controls="panel-orders" data-tab="orders">Orders <span class="tab-dot hidden" id="orders-dot"></span></button>
       <button role="tab" type="button" id="tab-rewards" aria-controls="panel-rewards" data-tab="rewards">Rewards</button>
       <button role="tab" type="button" id="tab-payouts" aria-controls="panel-payouts" data-tab="payouts">Payments</button>
       <button role="tab" type="button" id="tab-wallet" aria-controls="panel-wallet" data-tab="wallet">Wallet &amp; $RUN</button>
@@ -293,6 +302,17 @@ label.check input{width:20px;height:20px;accent-color:var(--go);margin:0}
     </div>
 
     <!-- ── Rewards ──────────────────────────────────────────────────────── -->
+    <!-- ── Orders (Jan 1 2027): track and pay from any browser ─────────────── -->
+    <div class="panel hidden" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" tabindex="-1">
+      <div class="card">
+        <div class="card-h"><h2>Your orders</h2><span class="badge" id="o-count">—</span></div>
+        <p class="sub" style="margin:4px 0 12px">Orders you've placed, from the app or a link. Open one to follow it, pay your runner (Venmo and the rest, card, or crypto with Ronin Wallet), approve a new total or confirm you got it.</p>
+        <p class="sub hidden" id="o-empty">No orders yet. When a friend starts a run, order from their link or the app and it shows up here.</p>
+        <div id="o-list"></div>
+        <p class="err hidden" id="o-err" role="alert"></p>
+      </div>
+    </div>
+
     <div class="panel hidden" role="tabpanel" id="panel-rewards" aria-labelledby="tab-rewards" tabindex="-1">
       <div class="paused hidden" id="rc-paused" role="status"></div>
       <div class="two">

@@ -63,6 +63,7 @@
       });
   }
   function ev(kind, orderId) {
+    if (!code) return Promise.resolve();
     var b = { visitor_id: vid, kind: kind };
     if (orderId) b.order_id = orderId;
     return req('/v1/r/' + code + '/events', { method: 'POST', body: b, auth: !!token }).catch(function () {});
@@ -70,8 +71,33 @@
   function runnerName() { return (run && run.runner && run.runner.first_name) || 'Your friend'; }
 
   // ── Load the run ──────────────────────────────────────────────────────────
-  if (!code) { show('loading', false); show('s-bad', true); return; }
-  req('/v1/r/' + code + '?v=' + encodeURIComponent(vid)).then(function (d) {
+  // Jan 1 2027: ?o=<order id> opens one of your orders from your account page
+  // (orders placed in the app too), to track it, pay, approve or confirm.
+  // Runs at the end of this script, once every button is wired up.
+  var mo = /[?&]o=(\d{1,10})/.exec(location.search);
+  var orderMode = !code && !!mo;
+  function openOrderById() {
+    if (!token) { location.href = '/account/?next=' + encodeURIComponent(location.pathname + location.search); return; }
+    req('/v1/orders/' + mo[1], { auth: true }).then(function (o) {
+      order = o;
+      var first = String(o.runner_name || 'Your runner').split(' ')[0];
+      run = { runner: { first_name: first }, store: { name: o.store_name || 'the store' }, rewards: {}, open: false };
+      show('loading', false);
+      each('.js-runner', function (n) { n.textContent = first; });
+      $('head-title').textContent = o.store_name ? ('Your order from ' + o.store_name) : 'Your order';
+      $('head-sub').textContent = 'Order #' + o.id;
+      show('head', true);
+      setupApp();
+      req('/v1/auth/me', { auth: true }).then(function (u) { me = u; }).catch(function () {});
+      goStatus();
+    }).catch(function (e) {
+      show('loading', false);
+      if (e.status === 401) { location.href = '/account/?next=' + encodeURIComponent(location.pathname + location.search); return; }
+      show('s-bad', true);
+    });
+  }
+  if (!code && !orderMode) { show('loading', false); show('s-bad', true); return; }
+  if (code) req('/v1/r/' + code + '?v=' + encodeURIComponent(vid)).then(function (d) {
     run = d;
     show('loading', false);
     each('.js-runner', function (n) { n.textContent = runnerName(); });
@@ -498,7 +524,7 @@
   });
   function goStatus() {
     ['s-pick', 's-account', 's-method', 's-pay', 's-closed'].forEach(function (s) { show(s, false); });
-    show('s-status', true); show('s-app', true);
+    show('s-status', true); show('s-app', !orderMode);
     $('head-eyebrow').textContent = 'Your order';
     renderStatus();
     clearInterval(pollTimer);
@@ -844,4 +870,5 @@
   $('how-points').addEventListener('toggle', function () {
     if ($('how-points').open && !pointsLogged) { pointsLogged = true; ev('rewards_view'); }
   });
+  if (orderMode) openOrderById();
 })();
