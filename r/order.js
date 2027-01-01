@@ -531,6 +531,10 @@
       subs.delivered = cPaid ? 'Got it? Confirm below so you both earn Run Points.' : 'Pay in USDC below, then confirm you got it.';
     }
     show('setpw', !!(me && me.password_set === false) && !$('setpw-done').textContent);
+    // Jan 1 2027: the runner tapped "I'm here".
+    var here = s === 'purchased' && order.runner_here_at && (Date.now() - new Date(order.runner_here_at).getTime() < 30 * 60 * 1000);
+    if (here) { titles.purchased = who + ' is outside'; subs.purchased = 'Head out to meet them. They have your order.' + (direct || crypto ? ' ' + subs.purchased : ''); }
+    $('st-title').classList.toggle('here', !!here);
     $('st-title').textContent = titles[s] || 'Your order';
     $('st-sub').textContent = subs[s] || '';
     var waiting = order.approval_status === 'pending' && s === 'accepted';
