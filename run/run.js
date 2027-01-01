@@ -373,6 +373,7 @@
     show('no-orders', !list.length);
     show('scan-card', list.some(function (o) { return o.status === 'accepted'; }));
     list.slice().reverse().forEach(function (o) { box.appendChild(card(o)); });
+    renderBatch(list);
     var allDone = list.length > 0 && !list.some(open);
     show('new-run', !isOpen && (allDone || !list.length));
     show('keep-open', isOpen || list.some(open));
@@ -398,6 +399,7 @@
         pr.setAttribute('aria-label', 'Price paid for ' + it.name);
         pr.addEventListener('input', function () { var v = Number(pr.value); if (v > 0) ed.price[it.id] = v; });
         var nm = el('span', 'nm', it.name);
+        if (it.note) nm.appendChild(el('span', 'inote', '\u201c' + it.note + '\u201d'));
         if (it.write_in) nm.appendChild(el('span', 'wtag', 'Typed in, their guess. Enter what you really paid.'));
         row.appendChild(cb); row.appendChild(nm); row.appendChild(pr);
         d.appendChild(row);
@@ -407,6 +409,7 @@
       items.forEach(function (it) {
         var row = el('div', 'li2' + (it.unavailable ? ' off' : ''));
         var nm2 = el('span', 'nm', it.name);
+        if (it.note) nm2.appendChild(el('span', 'inote', '\u201c' + it.note + '\u201d'));
         if (it.write_in && o.status === 'requested') nm2.appendChild(el('span', 'wtag', 'Typed in (not on the menu). Price is their guess.'));
         row.appendChild(nm2);
         row.appendChild(el('span', '', money(it.actual_price != null ? it.actual_price : it.price)));
@@ -447,6 +450,9 @@
       if ((edits[o.id] || {}).over && o.approval_status !== 'pending') {
         btn('Ask ' + String(o.requester_name || 'them').split(' ')[0] + ' to approve', 'btn-ghost', function () { return askApproval(o); });
       }
+      btn('Can\u2019t get this', 'btn-ghost', function () {
+        return window.confirm('Tell ' + (o.requester_name || 'them') + ' you can\u2019t get this order? Nothing is charged.') ? act(o, 'decline', actor) : Promise.resolve();
+      });
     } else if (o.status === 'purchased') {
       if (o.pay_method === 'direct' && dp && (dp.pay_status === 'sent' || dp.pay_status === 'pending')) {
         btn('Got it', 'btn-go', function () { return req('/v1/orders/' + o.id + '/direct/received', { method: 'POST' }).then(function () { delete direct[o.id]; refresh(); }).catch(fail); });
@@ -457,9 +463,80 @@
       } else if (o.pay_method !== 'direct' || (dp && dp.pay_status === 'received') || o.payment_status === 'direct_paid') {
         btn('Delivered', 'btn-go', function () { return delivered(o); });
       }
+      if (owes(o) && !(dp && dp.pay_status === 'sent')) {
+        btn('Remind ' + String(o.requester_name || 'them').split(' ')[0] + ' to pay', 'btn-ghost', function () { return remind([o]); });
+      }
     }
     if (acts.childNodes.length) d.appendChild(acts);
     return d;
+  }
+  // Build 148: one tap for the whole run. Each order still goes through its own checks.
+  function owes(o) {
+    return o.status === 'purchased' && ((o.pay_method === 'direct' && o.payment_status !== 'direct_paid') ||
+      (o.pay_method === 'crypto' && !o.crypto_tx && o.payment_status !== 'crypto_paid'));
+  }
+  function first(o) { return String(o.requester_name || 'someone').split(' ')[0]; }
+  function batchLists(list) {
+    return {
+      buy: list.filter(function (o) { return o.status === 'accepted' && o.approval_status !== 'pending' && !(edits[o.id] || {}).over; }),
+      drop: list.filter(function (o) { return o.status === 'purchased' && !owes(o); }),
+      unpaid: list.filter(function (o) { return owes(o) && !(direct[o.id] && direct[o.id].pay_status === 'sent'); })
+    };
+  }
+  function renderBatch(list) {
+    var b = batchLists(list), any = false;
+    var okBuy = b.buy.length >= 2, okDrop = b.drop.length >= 2, okRem = b.unpaid.length >= 2;
+    show('b-bought', okBuy); show('b-drop', okDrop); show('b-remind', okRem);
+    if (okBuy) { $('b-bought').textContent = 'Bought everything \u00b7 ' + b.buy.length + ' orders'; any = true; }
+    if (okDrop) { $('b-drop').textContent = 'Dropped off all \u00b7 ' + b.drop.map(first).join(', '); any = true; }
+    if (okRem) { $('b-remind').textContent = 'Remind all ' + b.unpaid.length + ' to pay you'; any = true; }
+    var sub = b.unpaid.length ? 'Still to pay you back: ' + b.unpaid.map(first).join(', ') + '. Hand theirs over once it arrives.' : '';
+    $('batch-sub').textContent = sub; show('batch-sub', !!sub && any);
+    show('batch', any || !!$('batch-msg').textContent);
+  }
+  var bmTimer = null;
+  function batchMsg(t) {
+    $('batch-msg').textContent = t; show('batch-msg', !!t); if (t) show('batch', true);
+    clearTimeout(bmTimer);
+    if (t && t !== 'Working\u2026') bmTimer = setTimeout(function () { batchMsg(''); renderBatch(mine()); }, 20000);
+  }
+  function inSeq(list, fn) {
+    return list.reduce(function (p, o) { return p.then(function () { return fn(o).then(function () { return true; }, function () { return false; }); }); }, Promise.resolve());
+  }
+  $('b-bought').addEventListener('click', function () {
+    var list = batchLists(mine()).buy;
+    if (!list.length) return;
+    if (!window.confirm('Mark ' + list.length + ' orders bought at the prices shown? Untick anything out of stock first.')) return;
+    var btn = $('b-bought'); btn.disabled = true; batchMsg('Working\u2026'); err('run-err', '');
+    var done = [];
+    inSeq(list, function (o) { return bought(o).then(function () { if (!(edits[o.id] || {}).over) done.push(first(o)); }); }).then(function () {
+      var over = list.filter(function (o) { return (edits[o.id] || {}).over; }).map(first);
+      batchMsg((done.length ? 'Marked bought: ' + done.join(', ') + '. ' : '') +
+        (over.length ? over.join(', ') + ' came to more than they said is OK. Tap \u201cAsk to approve\u201d on their order.' : ''));
+      btn.disabled = false; refresh();
+    });
+  });
+  $('b-drop').addEventListener('click', function () {
+    var list = batchLists(mine()).drop;
+    if (!list.length) return;
+    var btn = $('b-drop'); btn.disabled = true; batchMsg('Working\u2026'); err('run-err', '');
+    var done = [];
+    inSeq(list, function (o) { return delivered(o).then(function () { done.push(first(o)); }); }).then(function () {
+      batchMsg(done.length ? 'Dropped off: ' + done.join(', ') + '.' : '');
+      btn.disabled = false; refresh();
+    });
+  });
+  $('b-remind').addEventListener('click', function () { remind(batchLists(mine()).unpaid); });
+  function remind(list) {
+    err('run-err', '');
+    return Promise.all(list.map(function (o) {
+      return req('/v1/orders/' + o.id + '/remind-pay', { method: 'POST' }).then(function () { return true; }, function (e) { return e.message; });
+    })).then(function (r) {
+      var n = r.filter(function (x) { return x === true; }).length;
+      var why = r.filter(function (x) { return x !== true; })[0];
+      batchMsg(n ? 'Reminded ' + n + (n === 1 ? ' person' : ' people') + ' to pay you back.' : (why || 'Nothing to remind them about.'));
+      if (!n) window.scrollTo(0, 0);
+    });
   }
   function fail(e) { err('run-err', e.message); window.scrollTo(0, document.body.scrollHeight); throw e; }
   function act(o, step, body) {

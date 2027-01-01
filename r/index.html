@@ -46,6 +46,8 @@ h2{font-family:var(--display);font-variation-settings:'wght' 750;font-size:19px;
 .item input{width:22px;height:22px;accent-color:var(--go);flex:none}
 .item .n{flex:1}
 .item .p{font-weight:600}
+#items input.note-in{margin:-4px 0 8px 34px;width:calc(100% - 34px)}
+.inote{color:var(--amber,#F59E0B);font-style:italic}
 .est{font-size:12px;color:var(--dim)}
 .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--dim)}
 .row.total{color:var(--paper);font-weight:700;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
@@ -149,6 +151,7 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
         <input id="wi-price" type="number" step="0.01" min="0.25" max="200" inputmode="decimal" placeholder="$ about" aria-label="About how much">
         <button type="button" id="wi-btn">Add</button>
       </div>
+      <input id="wi-note" type="text" maxlength="140" placeholder="How do you want it? (optional)" aria-label="How you want it" style="margin-top:8px">
       <p class="muted small hidden" id="wi-hint" style="margin:6px 0 0"></p>
     </div>
     <div class="card">
@@ -188,7 +191,7 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
         </div>
         <div id="f-name"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="100"></div>
         <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="255">
-        <label for="pw">Password <span class="muted small" id="pw-hint">(8 or more characters)</span></label>
+        <label for="pw">Password <span class="muted small" id="pw-hint">(optional: skip it and you stay signed in on this phone)</span></label>
         <input id="pw" type="password" autocomplete="new-password" maxlength="128">
       </div>
       <label class="check"><input type="checkbox" id="connect" checked><span>Add <b class="js-runner"></b> to my RetailRun people, so I hear about their next runs.</span></label>
@@ -296,6 +299,15 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
       <button class="btn btn-ghost hidden" id="st-loc" type="button" style="margin-top:8px">Share my location for drop-off</button>
       <p class="muted small hidden" id="st-loc-done"></p>
       <p class="err hidden" role="alert" id="st-err"></p>
+    </div>
+    <div class="card hidden" id="setpw">
+      <h2>Set a password</h2>
+      <p class="muted small" style="margin:0 0 10px">Optional. You're signed in on this phone. A password lets you sign in on another phone or in the app.</p>
+      <label for="setpw-in">Password <span class="muted small">(8 or more characters)</span></label>
+      <input id="setpw-in" type="password" autocomplete="new-password" maxlength="128">
+      <button class="btn btn-ghost" id="setpw-btn" type="button">Save password</button>
+      <p class="muted small hidden" id="setpw-done"></p>
+      <p class="err hidden" role="alert" id="setpw-err"></p>
     </div>
   </section>
 

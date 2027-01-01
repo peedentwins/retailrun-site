@@ -36,6 +36,9 @@
   var mc = /[?&]credit=([A-Za-z0-9_]{6,120})/.exec(location.search);
   var creditReturn = mc ? mc[1] : '';
   var LABELS = { apple_cash: 'Apple Cash', venmo: 'Venmo', cashapp: 'Cash App', zelle: 'Zelle', paypal: 'PayPal' };
+  var notes = {};   // build 148: how they want each item
+  var prefs = {}; try { prefs = JSON.parse(lsGet('rr_checkout') || '{}') || {}; } catch (e) { prefs = {}; }
+  function savePref(k, v) { prefs[k] = v; lsSet('rr_checkout', JSON.stringify(prefs)); }
   var payChoice = 'direct', runDirect = null, dpInfo = null, writeIns = [], cpInfo = null, overOk = 5, apStripe = null, apElements = null;
   // Apple Cash can't be sent from an Android phone.
   function usable(list) { return (list || []).filter(function (m) { return !(isAndroid && m === 'apple_cash'); }); }
@@ -106,6 +109,20 @@
     show('s-bad', true);
   });
 
+  // Build 148: last time's tip, "if it costs more" and pay method.
+  function applyPrefs() {
+    if ([0, 10, 15, 20].indexOf(Number(prefs.tip)) >= 0) {
+      tip = Number(prefs.tip);
+      each('#tips button', function (x) { var on = Number(x.getAttribute('data-t')) === tip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
+    if ([0, 5, 10].indexOf(Number(prefs.room)) >= 0) {
+      overOk = Number(prefs.room);
+      each('#room button', function (x) { var on = Number(x.getAttribute('data-o')) === overOk; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
+    if (['direct', 'card', 'crypto'].indexOf(prefs.pay) >= 0) payChoice = prefs.pay;
+  }
+  applyPrefs();
+
   // ── 1. Pick items and tip ─────────────────────────────────────────────────
   function renderItems() {
     var box = clear($('items'));
@@ -114,31 +131,40 @@
     run.items.forEach(function (it) {
       var row = el('label', 'item');
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!chosen[it.id];
+      var ni = el('input', 'note-in'); ni.type = 'text'; ni.maxLength = 140;
+      ni.placeholder = 'How do you want it? e.g. oat milk, no ice (optional)';
+      ni.setAttribute('aria-label', 'How you want ' + it.name);
+      ni.value = notes[it.id] || '';
+      ni.classList.toggle('hidden', !cb.checked);
+      ni.addEventListener('input', function () { notes[it.id] = ni.value; });
       cb.addEventListener('change', function () {
         if (cb.checked) chosen[it.id] = it; else delete chosen[it.id];
+        ni.classList.toggle('hidden', !cb.checked);
+        if (cb.checked) ni.focus();
         if (!started) { started = true; ev('checkout_start'); }
         requote();
       });
       var n = el('span', 'n', it.name);
       if (it.is_estimate) { n.appendChild(document.createElement('br')); n.appendChild(el('span', 'est', 'Price is an estimate')); }
       row.appendChild(cb); row.appendChild(n); row.appendChild(el('span', 'p', money(it.price)));
-      box.appendChild(row);
+      box.appendChild(row); box.appendChild(ni);
     });
   }
   each('#tips button', function (b) {
     b.addEventListener('click', function () {
-      tip = Number(b.getAttribute('data-t'));
+      tip = Number(b.getAttribute('data-t')); savePref('tip', tip);
       each('#tips button', function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       requote();
     });
   });
   function ids() { return Object.keys(chosen).map(Number); }
+  function itemNotes() { return ids().map(function (i) { var v = (notes[i] || '').replace(/\s+/g, ' ').trim(); return v ? v.slice(0, 140) : null; }); }
   // Typed-in items (not on the menu): name + a guess at the price.
   function renderWriteIns() {
     var box = clear($('wi-list'));
     writeIns.forEach(function (w, i) {
       var row = el('div', 'wi');
-      var n = el('span', 'n', w.name); n.appendChild(el('small', '', 'Typed in \u00b7 about ' + money(w.price)));
+      var n = el('span', 'n', w.name); n.appendChild(el('small', '', 'Typed in \u00b7 about ' + money(w.price) + (w.note ? ' \u00b7 ' + w.note : '')));
       var x = el('button', '', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + w.name);
       x.addEventListener('click', function () { writeIns.splice(i, 1); renderWriteIns(); requote(); });
       row.appendChild(n); row.appendChild(x); box.appendChild(row);
@@ -149,8 +175,9 @@
     if (name.length < 2) { err('pick-err', 'Type the name of what you want, like \u201crotisserie chicken\u201d.'); return; }
     if (!(price > 0) || price > 200) { err('pick-err', 'Add your best guess at the price, so ' + runnerName() + ' knows what to expect.'); return; }
     if (writeIns.length >= 10) { err('pick-err', 'That\u2019s 10 typed-in items, the most for one order.'); return; }
-    writeIns.push({ name: name.slice(0, 80), price: Math.round(price * 100) / 100 });
-    $('wi-name').value = ''; $('wi-price').value = ''; err('pick-err', ''); show('wi-hint', false); estFor = ''; autoPrice = false;
+    var wn = $('wi-note').value.replace(/\s+/g, ' ').trim().slice(0, 140);
+    writeIns.push({ name: name.slice(0, 80), price: Math.round(price * 100) / 100, note: wn || null });
+    $('wi-name').value = ''; $('wi-price').value = ''; $('wi-note').value = ''; err('pick-err', ''); show('wi-hint', false); estFor = ''; autoPrice = false;
     if (!started) { started = true; ev('checkout_start'); }
     renderWriteIns(); requote();
   }
@@ -183,7 +210,7 @@
   function picks() { return ids().length + writeIns.length; }
   each('#room button', function (b) {
     b.addEventListener('click', function () {
-      overOk = Number(b.getAttribute('data-o'));
+      overOk = Number(b.getAttribute('data-o')); savePref('room', overOk);
       each('#room button', function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     });
   });
@@ -241,7 +268,7 @@
       each('#mode button', function (x) { x.classList.toggle('on', x === b); });
       show('f-name', mode === 'new');
       $('pw').setAttribute('autocomplete', mode === 'new' ? 'new-password' : 'current-password');
-      $('pw-hint').textContent = mode === 'new' ? '(8 or more characters)' : '';
+      $('pw-hint').textContent = mode === 'new' ? '(optional: skip it and you stay signed in on this phone)' : '';
       err('acct-err', '');
     });
   });
@@ -255,10 +282,12 @@
       var email = $('email').value.trim(), pw = $('pw').value, name = $('name').value.trim();
       if (!/^\S+@\S+\.\S+$/.test(email)) { err('acct-err', 'Enter your email address.'); return; }
       if (mode === 'new' && !name) { err('acct-err', 'Enter your name so ' + runnerName() + ' knows whose order it is.'); return; }
-      if (mode === 'new' && pw.length < 8) { err('acct-err', 'Choose a password of 8 or more characters.'); return; }
-      if (!pw) { err('acct-err', 'Enter your password.'); return; }
+      if (mode === 'new' && pw && pw.length < 8) { err('acct-err', 'Passwords need 8 or more characters, or leave it blank for now.'); return; }
+      if (mode !== 'new' && !pw) { err('acct-err', 'Enter your password.'); return; }
+      // Build 148: new here? Name and email are enough; a password can wait.
       signIn = (mode === 'new'
-        ? req('/v1/auth/register', { method: 'POST', body: { email: email, password: pw, display_name: name } })
+        ? (pw ? req('/v1/auth/register', { method: 'POST', body: { email: email, password: pw, display_name: name } })
+              : req('/v1/auth/quick', { method: 'POST', body: { email: email, display_name: name } }))
         : req('/v1/auth/login', { method: 'POST', body: { email: email, password: pw } }))
         .then(function (t) {
           token = t.access_token; lsSet('rr_web_token', token);
@@ -266,7 +295,10 @@
         })
         .then(function (u) { me = u; })
         .catch(function (e) {
-          if (e.status === 409) throw new Error('That email already has an account. Tap "I have an account" and sign in.');
+          if (e.status === 409) {
+            var have = document.querySelector('#mode button[data-m="have"]'); if (have) have.click();
+            throw new Error('That email already has a RetailRun account. Enter your password to sign in.');
+          }
           throw e;
         });
     }
@@ -333,15 +365,15 @@
     go.textContent = short ? 'Add credit above, or pay another way' : (payChoice === 'card' ? 'Continue to card' : 'Place order');
     err('m-err', '');
   }
-  $('opt-direct').addEventListener('click', function () { payChoice = 'direct'; renderMethod(); });
-  $('opt-card').addEventListener('click', function () { payChoice = 'card'; renderMethod(); });
-  $('opt-crypto').addEventListener('click', function () { payChoice = 'crypto'; renderMethod(); });
+  $('opt-direct').addEventListener('click', function () { payChoice = 'direct'; savePref('pay', 'direct'); renderMethod(); });
+  $('opt-card').addEventListener('click', function () { payChoice = 'card'; savePref('pay', 'card'); renderMethod(); });
+  $('opt-crypto').addEventListener('click', function () { payChoice = 'crypto'; savePref('pay', 'crypto'); renderMethod(); });
   $('back-acct').addEventListener('click', function () { show('s-method', false); show('s-account', true); });
   each('#credit-box .amts button', function (b) {
     b.addEventListener('click', function () {
       var amt = Number(b.getAttribute('data-a'));
       each('#credit-box .amts button', function (x) { x.disabled = true; });
-      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), wi: writeIns, tip: tip, room: overOk, choice: 'direct', at: Date.now() }));
+      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), notes: notes, wi: writeIns, tip: tip, room: overOk, choice: 'direct', at: Date.now() }));
       ev('credit_start');
       req('/v1/credit/checkout', { method: 'POST', auth: true, body: { amount_dollars: amt, return_code: code } })
         .then(function (d) { location.href = d.checkout_url; })
@@ -358,7 +390,7 @@
   });
   function createDirectOrder(method) {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
-      store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
+      store_id: run.store.id, item_ids: ids(), item_notes: itemNotes(), write_ins: writeIns, requester_id: me.id,
       announcement_id: run.announcement_id, tip_percent: tip, over_ok: overOk, pay_method: method || 'direct' } })
       .then(function (o) {
         order = o; lsSet('rr_order_' + code, o.id); lsSet('rr_resume_' + code, null);
@@ -372,6 +404,7 @@
     if (!saved || Date.now() - (saved.at || 0) > 3 * 3600 * 1000) { renderItems(); show('s-pick', true); return; }
     (saved.ids || []).forEach(function (i) { run.items.forEach(function (it) { if (it.id === i) chosen[it.id] = it; }); });
     writeIns = (saved.wi || []).slice(0, 10);
+    notes = saved.notes || {};
     if (saved.room != null) {
       overOk = Number(saved.room);
       each('#room button', function (x) { var on = Number(x.getAttribute('data-o')) === overOk; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -396,7 +429,7 @@
   // ── 3. Order and pay ──────────────────────────────────────────────────────
   function createOrder() {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
-      store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
+      store_id: run.store.id, item_ids: ids(), item_notes: itemNotes(), write_ins: writeIns, requester_id: me.id,
       announcement_id: run.announcement_id, tip_percent: tip, over_ok: overOk, pay_method: 'card' } })
       .then(function (o) {
         order = o;
@@ -449,6 +482,18 @@
       goStatus();
     }).catch(function () { lsSet('rr_order_' + code, null); if (run.open) { renderItems(); show('s-pick', true); } });
   }
+  $('setpw-btn').addEventListener('click', function () {
+    var pw = $('setpw-in').value; err('setpw-err', '');
+    if (pw.length < 8) { err('setpw-err', 'Use 8 or more characters.'); return; }
+    $('setpw-btn').disabled = true;
+    req('/v1/auth/set-password', { method: 'POST', auth: true, body: { new_password: pw } }).then(function (d) {
+      if (d.access_token) { token = d.access_token; lsSet('rr_web_token', token); }
+      if (me) me.password_set = true;
+      $('setpw-in').value = '';
+      $('setpw-done').textContent = 'Saved. Sign in with ' + ((me && me.email) || 'your email') + ' and this password anywhere.';
+      show('setpw-done', true); show('setpw-in', false); show('setpw-btn', false);
+    }).catch(function (e) { err('setpw-err', e.message); }).then(function () { $('setpw-btn').disabled = false; });
+  });
   function goStatus() {
     ['s-pick', 's-account', 's-method', 's-pay', 's-closed'].forEach(function (s) { show(s, false); });
     show('s-status', true); show('s-app', true);
@@ -483,6 +528,7 @@
       subs.purchased = cPaid ? 'Paid in USDC. ' + who + ' is on the way.' : 'Pay ' + who + ' in USDC below.';
       subs.delivered = cPaid ? 'Got it? Confirm below so you both earn Run Points.' : 'Pay in USDC below, then confirm you got it.';
     }
+    show('setpw', !!(me && me.password_set === false) && !$('setpw-done').textContent);
     $('st-title').textContent = titles[s] || 'Your order';
     $('st-sub').textContent = subs[s] || '';
     var waiting = order.approval_status === 'pending' && s === 'accepted';
