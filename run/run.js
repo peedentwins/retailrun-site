@@ -342,8 +342,10 @@
     timer = setInterval(refresh, 8000);
     window.scrollTo(0, 0);
   }
+  var cardOnlyLoaded = false;
   function refresh() {
     if (!run) return;
+    if (!cardOnlyLoaded) { cardOnlyLoaded = true; loadCardOnly(); }
     Promise.all([req('/v1/orders?limit=100'), req('/v1/runs/announce/mine')]).then(function (res) {
       orders = res[0].orders || [];
       // Recheck payment on direct orders each time, so "they say they paid" shows up fast.
@@ -465,6 +467,9 @@
       }
       if (owes(o) && !(dp && dp.pay_status === 'sent')) {
         btn('Remind ' + String(o.requester_name || 'them').split(' ')[0] + ' to pay', 'btn-ghost', function () { return remind([o]); });
+        if (!cardOnly[o.requester_id]) {
+          btn('Card only for ' + first(o) + ' from now on', 'btn-ghost', function () { return makeCardOnly(o); });
+        }
       }
     }
     if (acts.childNodes.length) d.appendChild(acts);
@@ -476,6 +481,22 @@
       (o.pay_method === 'crypto' && !o.crypto_tx && o.payment_status !== 'crypto_paid'));
   }
   function first(o) { return String(o.requester_name || 'someone').split(' ')[0]; }
+  // Jan 1 2027: the runner decides who can pay them directly.
+  var cardOnly = {};
+  function loadCardOnly() {
+    return req('/v1/me/direct-people').then(function (d) {
+      cardOnly = {}; (d.people || []).forEach(function (p) { if (!p.pays_directly) cardOnly[p.user_id] = true; });
+    }, function () {});
+  }
+  function makeCardOnly(o) {
+    if (!window.confirm('On your runs, ' + first(o) + ' will pay by card, so you\u2019re paid automatically. ' +
+        'Orders they already placed aren\u2019t changed, and RetailRun doesn\u2019t tell them why. Switch ' + first(o) + ' to card?')) return Promise.resolve();
+    return req('/v1/me/direct-people/' + o.requester_id, { method: 'PUT', body: { pays_directly: false } }).then(function () {
+      cardOnly[o.requester_id] = true;
+      batchMsg(first(o) + ' pays by card on your runs from now on. Change it any time in the app under Profile.');
+      renderRun();
+    });
+  }
   function batchLists(list) {
     return {
       buy: list.filter(function (o) { return o.status === 'accepted' && o.approval_status !== 'pending' && !(edits[o.id] || {}).over; }),
