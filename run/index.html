@@ -179,17 +179,6 @@ p.tag{margin:14px 0 4px}
       <p class="muted small hidden" id="stores-none"></p>
       <label class="check"><input type="checkbox" id="heading"><span>I'm on my way there, not there yet</span></label>
     </div>
-    <div class="card hidden" id="menu-card">
-      <h2 id="menu-title">Menu</h2>
-      <p class="muted small" id="menu-sub" style="margin:0 0 8px"></p>
-      <div id="menu-items"></div>
-      <div class="wi-add" style="margin-top:10px">
-        <input id="menu-name" type="text" maxlength="150" placeholder="Add an item, like Iced coffee" aria-label="New item name">
-        <input id="menu-price" type="number" step="0.01" min="0.01" max="500" inputmode="decimal" placeholder="$" aria-label="New item price">
-        <button type="button" id="menu-add">Add</button>
-      </div>
-      <p class="err hidden" role="alert" id="menu-err"></p>
-    </div>
     <div class="card">
       <h2>Who should hear about it?</h2>
       <div class="chips" id="circles"></div>
@@ -234,6 +223,17 @@ p.tag{margin:14px 0 4px}
     <div id="orders"></div>
     <p class="muted hidden" id="no-orders">No orders yet. Text your link to get them in.</p>
     <p class="err hidden" role="alert" id="run-err"></p>
+    <details class="card hidden" id="menu-card" style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:600;font-size:16px;list-style:none">Add items to <span id="menu-title">this store</span>'s menu <span class="muted" style="font-weight:400">(optional)</span></summary>
+      <p class="muted small" id="menu-sub" style="margin:10px 0 8px"></p>
+      <div id="menu-items"></div>
+      <div class="wi-add" style="margin-top:10px">
+        <input id="menu-name" type="text" maxlength="150" placeholder="Item, like Iced coffee" aria-label="New item name">
+        <input id="menu-price" type="number" step="0.01" min="0.01" max="500" inputmode="decimal" placeholder="$" aria-label="New item price">
+        <button type="button" id="menu-add">Add</button>
+      </div>
+      <p class="err hidden" role="alert" id="menu-err"></p>
+    </details>
     <div class="gap"></div>
     <button class="btn btn-ghost hidden" id="new-run" type="button">Start a new run</button>
   </section>

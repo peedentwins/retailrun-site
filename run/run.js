@@ -205,7 +205,7 @@
   }
   function pickStore(st, hasMenu) {
     store = st; store.hasMenu = hasMenu;
-    updateGo(); loadMenu();
+    updateGo();
     req('/v1/runs/announce/preview', { method: 'POST', body: { store_id: store.id } }).then(function (d) {
       var reasons = {};
       (d.candidates || []).forEach(function (c) { if (c.suggested) picked[c.user_id] = true; if (c.reason) reasons[c.user_id] = c.reason; });
@@ -214,25 +214,28 @@
   }
   function updateGo() {
     var b = $('go');
-    if (!store) { b.disabled = true; b.textContent = 'Pick a store'; err('start-err', ''); show('menu-card', false); return; }
+    if (!store) { b.disabled = true; b.textContent = 'Pick a store'; err('start-err', ''); return; }
     err('start-err', '');
     b.disabled = false; b.textContent = 'Start run at ' + store.name;
   }
 
   // ── The store's menu (optional) ──────────────────────────────────────────
   // Friends can always type in what they want; items here just make it a tap.
+  // Only on the "Your run" screen, folded away: starting a run never asks
+  // the runner to pick products.
+  function menuStoreId() { return run && run.store_id; }
   function loadMenu() {
-    if (!store) return;
+    if (!menuStoreId()) return;
     show('menu-card', true);
-    $('menu-title').textContent = store.name + '\u2019s menu';
-    req('/v1/stores/' + store.id + '/menu').then(function (d) { renderMenu(d.items || []); })
+    $('menu-title').textContent = run.store_name || 'this store';
+    req('/v1/stores/' + menuStoreId() + '/menu').then(function (d) { renderMenu(d.items || []); })
       .catch(function () { renderMenu([]); });
   }
   function renderMenu(items) {
     var box = clear($('menu-items'));
     $('menu-sub').textContent = items.length
-      ? items.length + ' item' + (items.length === 1 ? '' : 's') + '. Fix a price or add what people usually get.'
-      : 'No menu yet. That\u2019s fine: friends can type in what they want. Add a few favorites to make it one tap.';
+      ? 'Friends pick from these ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' or type in anything else. Fix a price or add what people usually get.'
+      : 'Friends can type in anything they want, and whatever you buy is added here automatically. Add a few favorites now to make them one tap.';
     items.forEach(function (it) {
       var row = el('div', 'li2');
       row.appendChild(el('span', 'nm', it.name));
@@ -248,7 +251,7 @@
   }
   function saveItem(name, price) {
     err('menu-err', '');
-    return req('/v1/stores/' + store.id + '/items', { method: 'POST', body: { name: name, price: price, runner_id: me.id } })
+    return req('/v1/stores/' + menuStoreId() + '/items', { method: 'POST', body: { name: name, price: price, runner_id: me.id } })
       .catch(function (e) { err('menu-err', e.message); throw e; });
   }
   $('menu-add').addEventListener('click', function () {
@@ -333,6 +336,7 @@
       show('share-msg', true);
     }
     renderRun();
+    $('menu-card').open = false; loadMenu();
     req('/v1/me/payment-methods').then(function (m) { show('pay-setup', !(m && m.accepts_direct)); }).catch(function () {});
     clearInterval(timer);
     timer = setInterval(refresh, 8000);
