@@ -295,6 +295,8 @@
         })
         .then(function (u) { me = u; })
         .catch(function (e) {
+          // Older server without quick sign-up: ask for a password instead.
+          if (e.status === 404 && !$('pw').value) throw new Error('Choose a password of 8 or more characters to continue.');
           if (e.status === 409) {
             var have = document.querySelector('#mode button[data-m="have"]'); if (have) have.click();
             throw new Error('That email already has a RetailRun account. Enter your password to sign in.');
