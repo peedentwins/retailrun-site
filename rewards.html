@@ -393,8 +393,8 @@ a{color:inherit}
           <p class="chain-step"><span class="chain-n">04</span><span><b>Showing up</b> — your first run of the day carries a bonus.</span></p>
           <p class="chain-step"><span class="chain-n">05</span><span><b>Building the map</b> — adding a store or its menu helps everyone order accurately.</span></p>
           <p class="chain-step"><span class="chain-n">06</span><span><b>Ordering</b> — every completed order earns points, even one placed from a friend's link before you have the app. Sign in to the app for the first time and you get a one-time bonus.</span></p>
-          <p class="chain-step"><span class="chain-n">07</span><span><b>Bringing your people</b> — invite friends from first-time setup and earn 1,000 points for each one who joins and completes their first run or order, for up to 10 friends. Every invite someone accepts earns 25, and the first time a friend you invited orders on your run, you get 150 and they get 50.</span></p>
-          <p class="chain-step"><span class="chain-n">08</span><span><b>Runs with your circle</b> — +25 for each extra friend on the same run (up to 4), +50 for everyone when a circle has runs on 3 different days in a week, and a new circle's first 3 runs pay double.</span></p>
+          <p class="chain-step"><span class="chain-n">07</span><span><b>Bringing your people</b> — invite friends from first-time setup and earn 1,000 points for each one who joins and completes their first run or order, for up to 10 friends. Invites someone accepts, and a friend's first order on your run, earn extra too.</span></p>
+          <p class="chain-step"><span class="chain-n">08</span><span><b>Runs with your circle</b> — runs with more friends on them, circles that run together through the week, and a brand-new circle's first runs all earn bonus points.</span></p>
           <p class="chain-step"><span class="chain-n">09</span><span><b>Loading credit</b> — a one-time 500-point bonus the first time you load $10 or more of RetailRun credit. (Refund it before using any on a run and the bonus goes back.)</span></p>
         </div>
         <div class="ledger" aria-label="Example points breakdown from a completed run">
@@ -410,7 +410,7 @@ a{color:inherit}
     </p>
     <div class="formula">
       <p class="eyebrow">Points come from real runs</p>
-      <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:rgba(245,247,251,.82)">Every run is checked with your phone's location at three moments: the runner at the store when they tap Bought it, the runner and requester together at drop-off, and a trip time that makes sense. A run that checks out earns points. One that doesn't still completes normally, and nobody's money is affected, but it earns no points and the app tells you why. Two of those in a week pause points for both people until they complete three runs that check out. Keep location on for RetailRun (While Using the App), and keep the app open while your order is on its way.</p>
+      <p style="margin:10px 0 0;font-size:16px;line-height:1.6;color:rgba(245,247,251,.82)">Points only count for runs your phone's location backs up. A run that checks out earns points. One that doesn't still completes normally, and nobody's money is affected, but it earns no points and the app tells you why. Repeated runs that don't check out can pause points for a while. Keep location on for RetailRun (While Using the App), and keep the app open while your order is on its way.</p>
     </div>
   </div>
 </section>
@@ -821,18 +821,15 @@ a{color:inherit}
       <div class="frow">
         <div class="fnum">2</div>
         <div class="ftext"><b>Then a set share goes to the <b class="tok">$RUN</b> liquidity pool.</b> Once running
-          costs are covered, <b><span data-fw="liquidity_pct">10</span>%</b> of fee and ad revenue is set aside
-          to add to the pool, along with <span data-fw="pod_pct">80</span>% of what we earn from Ronin's Proof of
-          Distribution and <span data-fw="royalty_pct">50</span>% of NFT royalties. A deeper pool means the
-          <b class="tok">$RUN</b> you earn stays usable.</div>
+          costs are covered, part of our revenue (and part of what we earn from Ronin and NFT royalties) is set
+          aside to add to the pool. A deeper pool means the <b class="tok">$RUN</b> you earn stays usable.</div>
       </div>
       <div class="frow">
         <div class="fnum">3</div>
         <div class="ftext"><b>Then some of what's left buys <b class="tok">$RUN</b> for rewards.</b> After running
-          costs and the pool share, <span data-fw="buyback_pct">10</span>% of what's left is used to buy
-          <b class="tok">$RUN</b> on the market. It goes back to the community: into the season reward pool,
-          bonuses and partner campaigns, with some burned. Rewards end up funded by real revenue, not only by
-          new supply.</div>
+          costs and the pool share, part of what's left is used to buy <b class="tok">$RUN</b> on the market.
+          It goes back to the community: into season rewards, bonuses and partner campaigns, with some burned.
+          Rewards end up funded by real revenue, not only by new supply.</div>
       </div>
       <div class="frow">
         <div class="fnum">4</div>
@@ -840,9 +837,7 @@ a{color:inherit}
           lock-up on <b class="tok">$RUN</b> you've claimed: hold it, use it in the app or sell it, your call.
           (Points from fake runs are removed before they ever become <b class="tok">$RUN</b>.)</div>
       </div>
-      <p class="small muted" style="margin:12px 0 0">Added to the pool so far: <b id="fw-total">—</b>.
-        Bought for rewards so far: <b id="fw-bought">—</b><span id="fw-burned"></span>.
-        None of this is a dividend or a share of profits; it keeps earned rewards usable and funded.</p>
+      <p class="small muted" style="margin:12px 0 0">None of this is a dividend or a share of profits; it keeps earned rewards usable and funded.</p>
     </div>
 
     <div class="gov">
@@ -942,24 +937,5 @@ a{color:inherit}
 </footer>
 
 <script src="/chat.js" defer></script>
-<script>
-(function () {
-  fetch('https://re-bb44750bd55f4f1ca9f14435a470b105.ecs.us-west-2.on.aws/v1/flywheel')
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      if (!d) return;
-      Array.prototype.forEach.call(document.querySelectorAll('[data-fw]'), function (el) {
-        var v = d[el.getAttribute('data-fw')]; if (v != null) el.textContent = String(Math.round(v * 10) / 10);
-      });
-      var t = document.getElementById('fw-total');
-      if (t) t.textContent = '$' + Number(d.added_to_pool_usd || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      var b = document.getElementById('fw-bought');
-      if (b) b.textContent = Number(d.bought_for_rewards_run || 0).toLocaleString() + ' $RUN';
-      var bn = document.getElementById('fw-burned');
-      if (bn && d.burned_run > 0) bn.textContent = ', plus ' + Number(d.burned_run).toLocaleString() + ' $RUN burned';
-    })
-    .catch(function () {});
-})();
-</script>
 </body>
 </html>
