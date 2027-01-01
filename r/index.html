@@ -53,7 +53,7 @@ h2{font-family:var(--display);font-variation-settings:'wght' 750;font-size:19px;
 .tips button{flex:1;min-width:64px;background:var(--ink-3);border:1px solid var(--line);color:var(--paper);border-radius:12px;padding:10px 0;font-weight:600;cursor:pointer}
 .tips button.on{border-color:var(--go);color:var(--go)}
 label{display:block;font-size:13px;color:var(--dim);margin:12px 0 5px}
-input[type=text],input[type=email],input[type=password]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px}
+input[type=text],input[type=email],input[type=password],input[type=number]{width:100%;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--paper);font-size:16px}
 .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--dim);font-size:14px}
 .check input{width:20px;height:20px;accent-color:var(--go);flex:none;margin-top:1px}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--body)}
@@ -95,6 +95,16 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
 .payrow .who span{color:var(--dim);font-size:13px;word-break:break-all}
 .payrow a,.payrow button{flex:none;background:var(--go);color:#08140A;border:0;border-radius:10px;padding:9px 13px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;font-family:var(--body)}
 .due{font-family:var(--display);font-variation-settings:'wght' 800;font-size:28px;margin:2px 0 6px}
+.wi-add{display:flex;gap:8px}
+.wi-add input{margin:0}
+.wi-add #wi-name{flex:1;min-width:0}
+.wi-add #wi-price{width:96px;flex:none}
+.wi-add button{flex:none;background:var(--ink-3);border:1px solid var(--go);color:var(--go);border-radius:12px;padding:0 14px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:15px}
+.wi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wi .n{flex:1;min-width:0}
+.wi .n small{display:block;color:var(--dim);font-size:12px}
+.wi button{background:none;border:0;color:var(--dim);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.linkish{background:none;border:0;color:var(--go);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .hidden{display:none !important}
 #pay-el{margin:6px 0 12px;min-height:40px}
 .foot{max-width:560px;margin:0 auto;padding:0 18px 40px;color:var(--dim);font-size:12px}
@@ -129,7 +139,14 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
     <div class="card">
       <h2>What do you want?</h2>
       <div id="items"></div>
-      <p class="muted small hidden" id="items-empty">This store has no menu yet. Text your runner what you want.</p>
+      <p class="muted small hidden" id="items-empty">No menu here yet. Type in what you want below and <span class="js-runner"></span> checks the price at the store.</p>
+      <div id="wi-list"></div>
+      <p class="small" style="margin:14px 0 6px"><b>Don't see it?</b> Type it in with your best guess at the price. <span class="js-runner"></span> checks the real price at the store.</p>
+      <div class="wi-add">
+        <input id="wi-name" type="text" maxlength="80" placeholder="Rotisserie chicken" aria-label="Item name">
+        <input id="wi-price" type="number" step="0.01" min="0.25" max="200" inputmode="decimal" placeholder="$ about" aria-label="About how much">
+        <button type="button" id="wi-btn">Add</button>
+      </div>
     </div>
     <div class="card">
       <h2>Tip for <span class="js-runner"></span></h2>
@@ -181,6 +198,10 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
         <b>Pay <span class="js-runner"></span> directly</b>
         <span id="opt-direct-sub"></span>
       </button>
+      <button class="opt hidden" id="opt-crypto" type="button" aria-pressed="false">
+        <b>Pay in USDC (Ronin wallet)</b>
+        <span id="opt-crypto-sub"></span>
+      </button>
       <button class="opt" id="opt-card" type="button" aria-pressed="false">
         <b>Pay by card</b>
         <span id="opt-card-sub"></span>
@@ -220,6 +241,20 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
       <h2 id="st-title">Order placed</h2>
       <p class="muted" id="st-sub" style="margin:0 0 6px"></p>
       <ul class="steps" id="st-steps"></ul>
+      <div id="st-crypto" class="hidden" style="margin:10px 0 6px">
+        <p class="muted small" style="margin:0">Pay in USDC on Ronin</p>
+        <p class="due" id="cp-due"></p>
+        <div id="cp-legs"></div>
+        <button class="btn btn-go hidden" id="cp-wallet" type="button" style="margin-top:10px">Pay with Ronin Wallet</button>
+        <div id="cp-manual" class="hidden" style="margin-top:12px">
+          <p class="small" style="margin:0 0 6px">On your phone? Open the <b>Ronin Wallet</b> app, tap <b>Browser</b>, and open this page there to pay in one tap. <button type="button" class="linkish" id="cp-copylink">Copy this page's link</button></p>
+          <p class="small" style="margin:10px 0 6px">Or send both amounts yourself from your Ronin wallet, then paste each transaction hash:</p>
+          <input id="cp-tx1" type="text" placeholder="Transaction to runner (0x…)" maxlength="66" autocomplete="off" aria-label="Transaction hash for the runner payment">
+          <input id="cp-tx2" type="text" placeholder="Transaction to RetailRun (0x…)" maxlength="66" autocomplete="off" aria-label="Transaction hash for the RetailRun fee" style="margin-top:8px">
+          <button class="btn btn-ghost" id="cp-submit" type="button" style="margin-top:8px">I sent both</button>
+        </div>
+        <p class="small hidden" id="cp-state" style="margin:10px 0 0"></p>
+      </div>
       <div id="st-direct" class="hidden" style="margin:10px 0 6px">
         <p class="muted small" style="margin:0">Pay <span class="js-runner"></span></p>
         <p class="due" id="dp-due"></p>

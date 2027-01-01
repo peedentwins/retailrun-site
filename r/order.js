@@ -36,7 +36,7 @@
   var mc = /[?&]credit=([A-Za-z0-9_]{6,120})/.exec(location.search);
   var creditReturn = mc ? mc[1] : '';
   var LABELS = { apple_cash: 'Apple Cash', venmo: 'Venmo', cashapp: 'Cash App', zelle: 'Zelle', paypal: 'PayPal' };
-  var payChoice = 'direct', runDirect = null, dpInfo = null;
+  var payChoice = 'direct', runDirect = null, dpInfo = null, writeIns = [], cpInfo = null;
   // Apple Cash can't be sent from an Android phone.
   function usable(list) { return (list || []).filter(function (m) { return !(isAndroid && m === 'apple_cash'); }); }
 
@@ -109,6 +109,7 @@
   // ── 1. Pick items and tip ─────────────────────────────────────────────────
   function renderItems() {
     var box = clear($('items'));
+    renderWriteIns();
     if (!run.items.length) { show('items-empty', true); return; }
     run.items.forEach(function (it) {
       var row = el('label', 'item');
@@ -132,17 +133,47 @@
     });
   });
   function ids() { return Object.keys(chosen).map(Number); }
+  // Typed-in items (not on the menu): name + a guess at the price.
+  function renderWriteIns() {
+    var box = clear($('wi-list'));
+    writeIns.forEach(function (w, i) {
+      var row = el('div', 'wi');
+      var n = el('span', 'n', w.name); n.appendChild(el('small', '', 'Typed in \u00b7 about ' + money(w.price)));
+      var x = el('button', '', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + w.name);
+      x.addEventListener('click', function () { writeIns.splice(i, 1); renderWriteIns(); requote(); });
+      row.appendChild(n); row.appendChild(x); box.appendChild(row);
+    });
+  }
+  function addWriteIn() {
+    var name = $('wi-name').value.replace(/\s+/g, ' ').trim(), price = Number($('wi-price').value);
+    if (name.length < 2) { err('pick-err', 'Type the name of what you want, like \u201crotisserie chicken\u201d.'); return; }
+    if (!(price > 0) || price > 200) { err('pick-err', 'Add your best guess at the price, so ' + runnerName() + ' knows what to expect.'); return; }
+    if (writeIns.length >= 10) { err('pick-err', 'That\u2019s 10 typed-in items, the most for one order.'); return; }
+    writeIns.push({ name: name.slice(0, 80), price: Math.round(price * 100) / 100 });
+    $('wi-name').value = ''; $('wi-price').value = ''; err('pick-err', '');
+    if (!started) { started = true; ev('checkout_start'); }
+    renderWriteIns(); requote();
+  }
+  $('wi-btn').addEventListener('click', addWriteIn);
+  $('wi-price').addEventListener('keydown', function (e) { if (e.key === 'Enter') addWriteIn(); });
+  function picks() { return ids().length + writeIns.length; }
   function requote() {
     var list = ids();
     var btn = $('to-account');
-    if (!list.length) {
+    if (!picks()) {
       quote = null; show('quote', false); btn.disabled = true; btn.textContent = 'Choose items to continue'; return Promise.resolve();
     }
     var mySeq = ++quoteSeq;
     btn.disabled = true;
-    return req('/v1/price/quote', { method: 'POST', body: { store_id: run.store.id, item_ids: list, tip_percent: tip } })
+    return req('/v1/price/quote', { method: 'POST', body: { store_id: run.store.id, item_ids: list, write_ins: writeIns, tip_percent: tip } })
       .then(function (q) {
         if (mySeq !== quoteSeq) return;
+        // An older server ignores typed-in items; never let one be dropped silently.
+        if (writeIns.length && !(q.items || []).some(function (i) { return i.id < 0; })) {
+          writeIns = []; renderWriteIns();
+          err('pick-err', 'Typing in items isn\u2019t switched on yet. Pick from the menu, or text ' + runnerName() + ' what you want.');
+          return requote();
+        }
         quote = q; renderQuote($('quote'), q); show('quote', true);
         btn.disabled = false; btn.textContent = 'Continue · ' + money(q.total);
         err('pick-err', '');
@@ -221,11 +252,18 @@
   });
 
   // ── 2b. Pay the runner directly, or by card ──────────────────────────────
+  function directOk() { return runDirect && runDirect.accepts_direct && !runDirect.blocked && apps().length > 0; }
+  function cryptoOk() { return runDirect && runDirect.accepts_crypto; }
+  function apps() {
+    return ((runDirect && runDirect.app_labels) || (runDirect && runDirect.apps || []).map(function (m) { return { method: m, label: LABELS[m] || m }; }))
+      .filter(function (a) { return !(isAndroid && a.method === 'apple_cash'); });
+  }
   function chooseMethod() {
     return req('/v1/runs/' + run.announcement_id + '/direct', { auth: true }).then(function (d) {
       runDirect = d;
-      var apps = usable(d.apps);
-      if (!d.accepts_direct || d.blocked || !apps.length) { payChoice = 'card'; return createOrder(); }
+      if (!directOk() && !cryptoOk()) { payChoice = 'card'; return createOrder(); }
+      if (payChoice === 'direct' && !directOk()) payChoice = cryptoOk() ? 'crypto' : 'card';
+      if (payChoice === 'crypto' && !cryptoOk()) payChoice = directOk() ? 'direct' : 'card';
       show('s-account', false); show('s-method', true); window.scrollTo(0, 0);
       renderMethod();
     }, function () { payChoice = 'card'; return createOrder(); });
@@ -233,21 +271,28 @@
   function credit() { return (runDirect && runDirect.credit && runDirect.credit.balance) || 0; }
   function fee() { return (quote && quote.service_fee) || 0; }
   function renderMethod() {
-    var apps = usable(runDirect.apps).map(function (m) { return LABELS[m] || m; });
-    $('opt-direct-sub').textContent = 'With ' + apps.join(', ') + '. No card fee. RetailRun\u2019s ' + money(fee()) +
+    show('opt-direct', directOk()); show('opt-crypto', cryptoOk());
+    $('opt-direct-sub').textContent = 'With ' + apps().map(function (a) { return a.label; }).join(', ') + '. No card fee. RetailRun\u2019s ' + money(fee()) +
       ' fee comes from your credit (you have ' + money(credit()) + ').';
+    $('opt-crypto-sub').textContent = 'Once ' + runnerName() + ' buys your items, send the final amount in USDC from your Ronin wallet. No card fee.';
+    $('opt-crypto').setAttribute('aria-pressed', payChoice === 'crypto' ? 'true' : 'false');
     var cardTotal = quote ? quote.total : 0;
     $('opt-card-sub').textContent = money(cardTotal) + ' total, including card processing. Charged only once ' + runnerName() + ' buys your items.';
     $('opt-direct').setAttribute('aria-pressed', payChoice === 'direct' ? 'true' : 'false');
     $('opt-card').setAttribute('aria-pressed', payChoice === 'card' ? 'true' : 'false');
     var box = clear($('m-summary'));
-    if (payChoice === 'direct' && quote) {
+    if ((payChoice === 'direct' || payChoice === 'crypto') && quote) {
       var toRunner = Math.round(((quote.subtotal || 0) + (quote.tax_amount || 0) + (quote.tip_amount || 0)) * 100) / 100;
       function line(k, v, cls) { var r = el('div', 'row' + (cls ? ' ' + cls : '')); r.appendChild(el('span', '', k)); r.appendChild(el('span', '', v)); box.appendChild(r); }
       line('Items', money(quote.subtotal)); line('Estimated sales tax', money(quote.tax_amount));
       line('Tip for ' + runnerName(), money(quote.tip_amount));
-      line('RetailRun fee, from your credit', money(fee()));
-      line('You pay ' + runnerName() + ' (about)', money(toRunner), 'total');
+      if (payChoice === 'direct') {
+        line('RetailRun fee, from your credit', money(fee()));
+        line('You pay ' + runnerName() + ' (about)', money(toRunner), 'total');
+      } else {
+        line('RetailRun fee, in USDC', money(fee()));
+        line('You send in USDC (about)', money(toRunner + fee()), 'total');
+      }
       box.appendChild(el('p', 'muted small', 'You pay the final amount after ' + runnerName() + ' buys your items, so anything they can\u2019t get comes off.'));
     } else if (quote) { renderQuote(box, quote); }
     var short = payChoice === 'direct' && credit() + 1e-9 < fee();
@@ -255,17 +300,18 @@
     if (short) $('credit-msg').textContent = 'You need ' + money(fee()) + ' of credit to pay ' + runnerName() + ' directly. Add some and you\u2019ll come right back here.';
     var go = $('m-go');
     go.disabled = short;
-    go.textContent = short ? 'Add credit above, or pay by card' : (payChoice === 'direct' ? 'Place order' : 'Continue to card');
+    go.textContent = short ? 'Add credit above, or pay another way' : (payChoice === 'card' ? 'Continue to card' : 'Place order');
     err('m-err', '');
   }
   $('opt-direct').addEventListener('click', function () { payChoice = 'direct'; renderMethod(); });
   $('opt-card').addEventListener('click', function () { payChoice = 'card'; renderMethod(); });
+  $('opt-crypto').addEventListener('click', function () { payChoice = 'crypto'; renderMethod(); });
   $('back-acct').addEventListener('click', function () { show('s-method', false); show('s-account', true); });
   each('#credit-box .amts button', function (b) {
     b.addEventListener('click', function () {
       var amt = Number(b.getAttribute('data-a'));
       each('#credit-box .amts button', function (x) { x.disabled = true; });
-      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), tip: tip, choice: 'direct', at: Date.now() }));
+      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), wi: writeIns, tip: tip, choice: 'direct', at: Date.now() }));
       ev('credit_start');
       req('/v1/credit/checkout', { method: 'POST', auth: true, body: { amount_dollars: amt, return_code: code } })
         .then(function (d) { location.href = d.checkout_url; })
@@ -274,16 +320,16 @@
   });
   $('m-go').addEventListener('click', function () {
     var b = $('m-go'); b.disabled = true; err('m-err', '');
-    var p = payChoice === 'direct' ? createDirectOrder() : createOrder();
+    var p = payChoice === 'direct' ? createDirectOrder('direct') : payChoice === 'crypto' ? createDirectOrder('crypto') : createOrder();
     p.catch(function (e) {
       err('m-err', e.message);
       if (e.status === 402) req('/v1/runs/' + run.announcement_id + '/direct', { auth: true }).then(function (d) { runDirect = d; renderMethod(); });
     }).then(function () { b.disabled = false; });
   });
-  function createDirectOrder() {
+  function createDirectOrder(method) {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
-      store_id: run.store.id, item_ids: ids(), requester_id: me.id,
-      announcement_id: run.announcement_id, tip_percent: tip, pay_method: 'direct' } })
+      store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
+      announcement_id: run.announcement_id, tip_percent: tip, pay_method: method || 'direct' } })
       .then(function (o) {
         order = o; lsSet('rr_order_' + code, o.id); lsSet('rr_resume_' + code, null);
         ev('order_placed', o.id);
@@ -295,6 +341,7 @@
     lsSet('rr_resume_' + code, null);
     if (!saved || Date.now() - (saved.at || 0) > 3 * 3600 * 1000) { renderItems(); show('s-pick', true); return; }
     (saved.ids || []).forEach(function (i) { run.items.forEach(function (it) { if (it.id === i) chosen[it.id] = it; }); });
+    writeIns = (saved.wi || []).slice(0, 10);
     tip = Number(saved.tip) || tip; started = true;
     each('#tips button', function (x) { var on = Number(x.getAttribute('data-t')) === tip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     renderItems();
@@ -303,7 +350,7 @@
       : Promise.resolve(null);
     Promise.all([added, req('/v1/auth/me', { auth: true }), requote()]).then(function (res) {
       me = res[1]; payChoice = saved.choice || 'direct';
-      if (!ids().length || !quote) { show('s-pick', true); return; }
+      if (!picks() || !quote) { show('s-pick', true); return; }
       return chooseMethod().then(function () {
         if (res[0] && res[0].paid) { $('credit-msg').textContent = ''; }
         if (res[0] && !res[0].paid) err('m-err', 'Stripe hasn\u2019t confirmed your credit yet. Give it a moment and tap Place order again.');
@@ -315,7 +362,7 @@
   // ── 3. Order and pay ──────────────────────────────────────────────────────
   function createOrder() {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
-      store_id: run.store.id, item_ids: ids(), requester_id: me.id,
+      store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
       announcement_id: run.announcement_id, tip_percent: tip, pay_method: 'card' } })
       .then(function (o) {
         order = o;
@@ -395,8 +442,18 @@
       subs.delivered = 'Got it? Confirm below so you both earn Run Points.';
       subs.cancelled = 'Nothing to pay. RetailRun\u2019s fee went back to your credit.';
     }
+    var crypto = order.pay_method === 'crypto', cPaid = order.payment_status === 'crypto_paid';
+    if (crypto) {
+      subs.requested = 'When ' + who + ' buys your items, you\u2019ll pay the final amount in USDC right here.';
+      subs.accepted = subs.requested;
+      subs.purchased = cPaid ? 'Paid in USDC. ' + who + ' is on the way.' : 'Pay ' + who + ' in USDC below.';
+      subs.delivered = cPaid ? 'Got it? Confirm below so you both earn Run Points.' : 'Pay in USDC below, then confirm you got it.';
+    }
     $('st-title').textContent = titles[s] || 'Your order';
     $('st-sub').textContent = subs[s] || '';
+    var cStep = crypto && !cPaid && (s === 'purchased' || s === 'delivered');
+    show('st-crypto', cStep && !!cpInfo);
+    if (cStep && !cpInfo) loadCrypto();
     var payStep = direct && (s === 'purchased' || s === 'delivered');
     show('st-direct', payStep && !!dpInfo);
     if (payStep) loadDirect();
@@ -406,7 +463,7 @@
       var li = el('li', i < idx || s === 'completed' ? 'done' : (i === idx ? 'now' : ''));
       li.appendChild(el('span', 'd')); li.appendChild(el('span', '', st[1])); ul.appendChild(li);
     });
-    show('st-confirm', s === 'delivered' && (!direct || (dpInfo && dpInfo.pay_status === 'received')));
+    show('st-confirm', s === 'delivered' && (!direct || (dpInfo && dpInfo.pay_status === 'received')) && (!crypto || cPaid));
     show('st-cancel', s === 'requested' || s === 'accepted');
     var locDone = lsGet('rr_loc_' + order.id);
     show('st-loc', !locDone && ['requested', 'accepted', 'purchased'].indexOf(s) >= 0);
@@ -498,7 +555,8 @@
       paid.appendChild(b);
     });
     var st = d.pay_status, state = $('dp-state'), msg = '';
-    if (st === 'sent') msg = 'You said you paid with ' + (LABELS[d.pay_via] || 'your app') + '. Waiting for ' + who + ' to confirm they got it.';
+    if (st === 'sent') msg = d.pay_via === 'cash' ? 'You\u2019ll pay ' + who + ' in cash at drop-off. They tap Got it once they have it.'
+      : 'You said you paid with ' + (d.pay_via_label || LABELS[d.pay_via] || 'your app') + '. Waiting for ' + who + ' to confirm they got it.';
     else if (st === 'received') msg = who + ' got your payment. Thanks!';
     else if (st === 'disputed') msg = who + ' says the payment hasn\u2019t arrived. Check with them, or email support@retailrun.app.';
     state.textContent = msg; state.className = 'small' + (st === 'received' ? ' ok' : '') + (msg ? '' : ' hidden');
@@ -506,6 +564,110 @@
     show('dp-opts', open); show('dp-mark', open); show('dp-how', open && hows.length > 0);
     show('dp-due', st !== 'received');
   }
+
+  // ── Pay in USDC (Ronin) ───────────────────────────────────────────────────
+  // Inside the Ronin Wallet app's browser (or with its desktop extension) the
+  // page can ask the wallet to send both payments. Anywhere else, the person
+  // sends them from their wallet and pastes the two transaction hashes.
+  function wallet() {
+    if (window.ronin && window.ronin.provider && window.ronin.provider.request) return window.ronin.provider;
+    if (window.ethereum && window.ethereum.request) return window.ethereum;
+    return null;
+  }
+  function shortAddr(a) { return a ? a.slice(0, 8) + '\u2026' + a.slice(-6) : ''; }
+  function usd(v) { return Number(v || 0).toFixed(2) + ' USDC'; }
+  function loadCrypto() {
+    return req('/v1/orders/' + order.id + '/crypto-quote?token=USDC', { auth: true }).then(function (q) {
+      cpInfo = q; renderCrypto(); show('st-crypto', true); return q;
+    }).catch(function (e) { err('st-err', e.message); });
+  }
+  function feeOnly() { return order.payment_status === 'crypto_fee_due'; }
+  function renderCrypto() {
+    var q = cpInfo, who = runnerName();
+    $('cp-due').textContent = usd(feeOnly() ? q.fee_usd : q.total_usd);
+    var box = clear($('cp-legs'));
+    function leg(label, amt, addr) {
+      var r = el('div', 'payrow'), w = el('div', 'who');
+      w.appendChild(el('b', '', label + ': ' + usd(amt))); w.appendChild(el('span', '', addr));
+      var b = el('button', '', 'Copy'); b.type = 'button';
+      b.addEventListener('click', function () { try { navigator.clipboard.writeText(addr); b.textContent = 'Copied'; } catch (e) { b.textContent = shortAddr(addr); } });
+      r.appendChild(w); r.appendChild(b); box.appendChild(r);
+    }
+    if (!feeOnly()) leg('To ' + who, q.runner_usd, q.runner_wallet);
+    if (Number(q.fee_units) > 0) leg('To RetailRun (fee)', q.fee_usd, q.fee_wallet);
+    show('cp-wallet', !!wallet());
+    show('cp-manual', true);
+    show('cp-tx1', !feeOnly());
+    $('cp-tx2').placeholder = 'Transaction to RetailRun (0x\u2026)';
+  }
+  function hex64(v) { var h = v.replace(/^0x/, ''); return ('0'.repeat(64) + h).slice(-64); }
+  function transferTx(from, q, to, units) {
+    if (q.token_address) {
+      return { from: from, to: q.token_address, value: '0x0',
+        data: '0xa9059cbb' + hex64(to.toLowerCase()) + hex64(BigInt(units).toString(16)) };
+    }
+    return { from: from, to: to, value: '0x' + BigInt(units).toString(16) };
+  }
+  function cState(msg, ok) { var n = $('cp-state'); n.textContent = msg || ''; n.className = 'small' + (ok ? ' ok' : '') + (msg ? '' : ' hidden'); }
+  function reportCrypto(runnerTx, feeTx, tries) {
+    var q = cpInfo;
+    return req('/v1/orders/' + order.id + '/crypto-paid', { method: 'POST', auth: true, body: {
+      token: q.token, runner_tx: runnerTx || null, fee_tx: feeTx || null, quote_blob: q.quote_blob, quote_sig: q.quote_sig } })
+      .then(function (o) { order = o; cpInfo = null; cState('Paid in USDC. Thanks!', true); renderStatus(); })
+      .catch(function (e) {
+        if (/confirming/i.test(e.message) && (tries || 0) < 15) {
+          cState('Confirming on the Ronin network\u2026');
+          return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return reportCrypto(runnerTx, feeTx, (tries || 0) + 1); });
+        }
+        throw e;
+      });
+  }
+  $('cp-wallet').addEventListener('click', function () {
+    var b = $('cp-wallet'), p = wallet(); if (!p) return;
+    b.disabled = true; err('st-err', '');
+    var from, runnerTx = null, q;
+    (cpInfo && cpInfo.expires_at * 1000 > Date.now() + 30000 ? Promise.resolve(cpInfo) : loadCrypto())
+      .then(function (qq) { q = qq; return p.request({ method: 'eth_requestAccounts' }); })
+      .then(function (acc) {
+        from = acc && acc[0]; if (!from) throw new Error('Connect your Ronin wallet to pay.');
+        return p.request({ method: 'eth_chainId' });
+      })
+      .then(function (cid) {
+        var want = '0x' + Number(runDirect && runDirect.chain_id || 2020).toString(16);
+        if (String(cid).toLowerCase() !== want) {
+          return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] });
+        }
+      })
+      .then(function () {
+        if (feeOnly()) return null;
+        cState('Approve the payment to ' + runnerName() + ' in Ronin Wallet.');
+        return p.request({ method: 'eth_sendTransaction', params: [transferTx(from, q, q.runner_wallet, q.runner_units)] });
+      })
+      .then(function (tx) {
+        runnerTx = tx;
+        if (!(Number(q.fee_units) > 0)) return null;
+        cState('Now approve RetailRun\u2019s fee.');
+        return p.request({ method: 'eth_sendTransaction', params: [transferTx(from, q, q.fee_wallet, q.fee_units)] });
+      })
+      .then(function (feeTx) { cState('Checking your payment on the Ronin network\u2026'); return reportCrypto(runnerTx, feeTx); })
+      .catch(function (e) {
+        var m = String((e && e.message) || e);
+        cState('');
+        err('st-err', /reject|denied|cancel/i.test(m) ? 'Payment cancelled in your wallet.' : m);
+      })
+      .then(function () { b.disabled = false; });
+  });
+  $('cp-submit').addEventListener('click', function () {
+    var t1 = $('cp-tx1').value.trim(), t2 = $('cp-tx2').value.trim(), re = /^0x[0-9a-fA-F]{64}$/;
+    if (!feeOnly() && !re.test(t1)) return err('st-err', 'Paste the transaction hash for the payment to ' + runnerName() + ' (starts with 0x, 66 characters).');
+    if (cpInfo && Number(cpInfo.fee_units) > 0 && !re.test(t2)) return err('st-err', 'Paste the transaction hash for the RetailRun fee too.');
+    err('st-err', ''); $('cp-submit').disabled = true;
+    reportCrypto(feeOnly() ? null : t1, t2 || null).catch(function (e) { err('st-err', e.message); })
+      .then(function () { $('cp-submit').disabled = false; });
+  });
+  $('cp-copylink').addEventListener('click', function () {
+    try { navigator.clipboard.writeText(location.href); $('cp-copylink').textContent = 'Copied'; } catch (e) { $('cp-copylink').textContent = location.href; }
+  });
 
   // ── Get the app ───────────────────────────────────────────────────────────
   function setupApp() {

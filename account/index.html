@@ -169,6 +169,14 @@ details[open] > summary.sum::after{content:' ▴'}
 #d-form .btn{margin-top:14px}
 .linkish{background:none;border:0;padding:0;margin:12px 0 0;color:var(--dim);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .linkish:hover{color:var(--paper)}
+.usdc summary{display:inline;list-style:none}
+.usdc summary::-webkit-details-marker{display:none}
+.usdc code{font-family:var(--mono,monospace);font-size:13px;word-break:break-all;background:var(--ink-3);padding:2px 6px;border-radius:6px}
+.other-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.other-row input:last-child{grid-column:1 / -1}
+.other-row input{margin:0}
+label.check{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+label.check input{width:20px;height:20px;accent-color:var(--go);margin:0}
 .split{border:0;border-top:1px solid var(--line);margin:16px 0}
 .bonus{color:var(--go);font-weight:700;font-size:14px;margin:10px 0 0}
 .paused{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.08);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;line-height:1.5}
@@ -317,7 +325,7 @@ details[open] > summary.sum::after{content:' ▴'}
           <div class="card-h"><h2>RetailRun credit</h2><span class="badge" id="cr-badge">—</span></div>
           <p class="big-money" id="c-bal">$0.00</p>
           <p class="small muted" id="c-held" style="margin:0"></p>
-          <p class="small muted" style="margin:8px 0 0">Optional. Using RetailRun and making runs is free. When a friend buys something for you, RetailRun's service fee is 10% of the items, never more than $1 an order. Credit pays that fee ahead of time when you pay your runner directly (Apple Cash, Venmo, Cash App, Zelle or PayPal), with no card fee on top: $10 covers about 10 to 100 orders, or start with $5.</p>
+          <p class="small muted" style="margin:8px 0 0">Optional. Using RetailRun and making runs is free. When a friend buys something for you, RetailRun's service fee is 10% of the items, never more than $1 an order. Credit pays that fee ahead of time when you pay your runner directly (Venmo, Cash App, GCash, Revolut, cash or any app they take), with no card fee on top: $10 covers about 10 to 100 orders, or start with $5.</p>
           <p class="small muted" style="margin:8px 0 0">The fee is set aside when you order, used when the run is done, and back in your credit if the order is cancelled. Unused credit is refundable to your card anytime. Prefer not to load credit? Pay by card at checkout instead (card processing is added to each order).</p>
           <p class="bonus hidden" id="c-bonus">+500 bonus Run Points the first time you load $10 or more</p>
           <p class="okmsg hidden" role="status" id="c-ok"></p>
@@ -328,6 +336,26 @@ details[open] > summary.sum::after{content:' ▴'}
             <button class="btn btn-ghost" type="button" data-credit="20">Add $20</button>
           </div>
           <p class="small muted" style="margin:8px 0 0">Opens Stripe's secure checkout. You can also add credit in the app with Apple Pay.</p>
+          <details class="usdc" id="u-box">
+            <summary class="linkish">No card? Add credit with USDC on Ronin</summary>
+            <div id="u-off" class="small muted hidden" style="margin-top:8px">Adding credit with USDC isn't switched on yet.</div>
+            <div id="u-nowallet" class="small hidden" style="margin-top:8px">First link your Ronin wallet on the <a href="#wallet" id="u-towallet">Wallet &amp; $RUN</a> tab. USDC has to come from your own linked wallet, so nobody can claim your payment.</div>
+            <div id="u-ready" class="hidden">
+              <p class="small" style="margin:8px 0 6px">Send USDC on Ronin from your wallet <b id="u-mine"></b> to RetailRun:</p>
+              <p class="small" style="margin:0 0 8px"><code id="u-addr"></code> <button type="button" class="linkish" id="u-copy">Copy</button></p>
+              <div class="row-btns hidden" id="u-send">
+                <button class="btn btn-ghost" type="button" data-usdc="5">Send 5 USDC</button>
+                <button class="btn btn-go" type="button" data-usdc="10">Send 10 USDC</button>
+                <button class="btn btn-ghost" type="button" data-usdc="20">Send 20 USDC</button>
+              </div>
+              <label for="u-tx" class="small" style="margin-top:10px">Sent it from your wallet app? Paste the transaction hash</label>
+              <input type="text" id="u-tx" placeholder="0x…" maxlength="66" autocomplete="off">
+              <button class="btn btn-ghost" type="button" id="u-confirm" style="margin-top:8px">Add my credit</button>
+              <p class="small muted" style="margin:8px 0 0">Each USDC adds $1 of credit. USDC credit goes back to your wallet if you ask support for a refund.</p>
+            </div>
+            <p class="okmsg hidden" role="status" id="u-ok"></p>
+            <p class="err hidden" role="alert" id="u-err"></p>
+          </details>
           <button class="linkish hidden" type="button" id="c-refund">Refund my unused credit</button>
           <ul class="activity" id="c-activity"></ul>
         </div>
@@ -346,6 +374,23 @@ details[open] > summary.sum::after{content:' ▴'}
             <input type="text" id="d-zelle" inputmode="email">
             <label for="d-paypal">PayPal <span class="muted">(paypal.me name)</span></label>
             <input type="text" id="d-paypal">
+            <p class="small" style="margin:16px 0 4px"><b>Other apps</b> <span class="muted">(anywhere in the world: GCash, Maya, Revolut, Wise, UPI, a bank transfer…)</span></p>
+            <div class="other-row">
+              <input type="text" id="d-o0-name" placeholder="App name, like GCash" maxlength="30" aria-label="Other app 1 name">
+              <input type="text" id="d-o0-handle" placeholder="Number or username" maxlength="120" aria-label="Other app 1 number or username">
+              <input type="text" id="d-o0-link" placeholder="Payment link (optional, https://…)" maxlength="200" aria-label="Other app 1 payment link">
+            </div>
+            <div class="other-row">
+              <input type="text" id="d-o1-name" placeholder="App name" maxlength="30" aria-label="Other app 2 name">
+              <input type="text" id="d-o1-handle" placeholder="Number or username" maxlength="120" aria-label="Other app 2 number or username">
+              <input type="text" id="d-o1-link" placeholder="Payment link (optional)" maxlength="200" aria-label="Other app 2 payment link">
+            </div>
+            <div class="other-row">
+              <input type="text" id="d-o2-name" placeholder="App name" maxlength="30" aria-label="Other app 3 name">
+              <input type="text" id="d-o2-handle" placeholder="Number or username" maxlength="120" aria-label="Other app 3 number or username">
+              <input type="text" id="d-o2-link" placeholder="Payment link (optional)" maxlength="200" aria-label="Other app 3 payment link">
+            </div>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="d-cash"><span>Friends can pay me in cash at drop-off</span></label>
             <p class="okmsg hidden" role="status" id="d-ok"></p>
             <p class="err hidden" role="alert" id="d-err"></p>
             <button class="btn btn-go" id="d-save" type="submit">Save</button>

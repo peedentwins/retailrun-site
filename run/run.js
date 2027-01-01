@@ -115,15 +115,28 @@
     loadPeople();
     window.scrollTo(0, 0);
   }
+  // Stores: RetailRun's own first, then places from OpenStreetMap that aren't
+  // in RetailRun yet (picking one adds it). Works anywhere in the world.
+  function sameStore(a, b) {
+    var n = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var dl = (a.lat - b.lat) * 111000, dg = (a.lng - b.lng) * 111000 * Math.cos(a.lat * Math.PI / 180);
+    return n(a.name) === n(b.name) && Math.sqrt(dl * dl + dg * dg) < 150;
+  }
   $('near').addEventListener('click', function () {
-    var b = $('near'); b.disabled = true; b.textContent = 'Finding stores near you…';
+    var btn = $('near'); btn.disabled = true; btn.textContent = 'Finding stores near you\u2026';
     here().then(function (p) {
       if (!p) { err('start-err', 'Location is off for this site. Allow it in your browser, or search for the store.'); return; }
       err('start-err', '');
-      return req('/v1/gps/nearby-store', { method: 'POST', body: { lat: p.lat, lng: p.lng, radius_km: 3, limit: 12 } })
-        .then(function (d) { listStores(d.stores || [], 'No RetailRun stores within 2 miles. Try searching by name.'); });
+      req('/v1/me/location', { method: 'POST', body: { lat: p.lat, lng: p.lng } }).catch(function () {});
+      return Promise.all([
+        req('/v1/gps/nearby-store', { method: 'POST', body: { lat: p.lat, lng: p.lng, radius_km: 3, limit: 12 } }),
+        req('/v1/places/nearby?lat=' + p.lat + '&lng=' + p.lng).catch(function () { return { places: [] }; })
+      ]).then(function (res) {
+        listStores(res[0].stores || [], res[1].places || [], res[1].attribution,
+          'No stores found near you. Try searching by name, like "Stater Bros Perris".');
+      });
     }).catch(function (e) { err('start-err', e.message); })
-      .then(function () { b.disabled = false; b.textContent = 'Stores near me'; });
+      .then(function () { btn.disabled = false; btn.textContent = 'Stores near me'; });
   });
   var qTimer = null;
   $('q').addEventListener('input', function () {
@@ -131,44 +144,118 @@
     var q = $('q').value.trim();
     if (q.length < 2) return;
     qTimer = setTimeout(function () {
-      var path = '/v1/store-search?q=' + encodeURIComponent(q) + (lastPos ? '&lat=' + lastPos.lat + '&lng=' + lastPos.lng : '');
-      req(path).then(function (d) { listStores(d.stores || [], 'No RetailRun stores match that. Try the store name and town, like "Starbucks Perris".'); })
-        .catch(function (e) { err('start-err', e.message); });
-    }, 350);
+      var at = lastPos ? '&lat=' + lastPos.lat + '&lng=' + lastPos.lng : '';
+      req('/v1/store-search?q=' + encodeURIComponent(q) + at).then(function (d) {
+        var ours = d.stores || [];
+        listStores(ours, [], null, '');
+        // Not (enough) in RetailRun? Look it up on the map too.
+        if (ours.length < 3 && q.length >= 3) {
+          return req('/v1/places/search?q=' + encodeURIComponent(q) + at).then(function (m) {
+            listStores(ours, m.places || [], m.attribution, 'Nothing matches that. Try the store name and town, like "Jollibee Makati".');
+          }).catch(function () { if (!ours.length) listStores([], [], null, 'No RetailRun stores match that. Try the store name and town.'); });
+        }
+      }).catch(function (e) { err('start-err', e.message); });
+    }, 600);
   });
-  function listStores(list, none) {
+  function storeButton(label, info, onPick) {
+    var b = el('button', 'store'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.appendChild(el('span', '', label)); b.appendChild(info);
+    b.addEventListener('click', function () {
+      each('#stores .store', function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      onPick(b);
+    });
+    return b;
+  }
+  function listStores(list, mapPlaces, attribution, none) {
     var box = clear($('stores'));
-    show('stores-none', !list.length); $('stores-none').textContent = none;
+    var extra = (mapPlaces || []).filter(function (p) { return !list.some(function (s) { return sameStore(s, p); }); }).slice(0, 12);
+    show('stores-none', !list.length && !extra.length); $('stores-none').textContent = none;
     list.forEach(function (st) {
-      var b = el('button', 'store'); b.type = 'button'; b.setAttribute('aria-pressed', store && store.id === st.id ? 'true' : 'false');
-      b.appendChild(el('span', '', st.name));
       var info = el('small');
-      var menu = (st.menu_items || 0) > 0 || st.populated;
+      var menu = (st.menu_items || 0) > 0;
       info.appendChild(el('span', menu ? 'menu' : 'nomenu', menu ? 'Menu available' : 'No menu yet'));
       var bits = [];
       if (st.distance_m != null) bits.push((st.distance_m / 1609.34).toFixed(1) + ' mi');
       if (st.address) bits.push(st.address);
       if (bits.length) info.appendChild(document.createTextNode(' \u00b7 ' + bits.join(' \u00b7 ')));
-      b.appendChild(info);
-      b.addEventListener('click', function () {
-        store = st; store.hasMenu = menu;
-        each('#stores .store', function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        updateGo();
-      });
-      box.appendChild(b);
+      box.appendChild(storeButton(st.name, info, function () { pickStore(st, menu); }));
     });
+    if (extra.length) {
+      box.appendChild(el('p', 'tag', 'Not in RetailRun yet'));
+      extra.forEach(function (pl) {
+        var info = el('small');
+        info.appendChild(el('span', 'nomenu', 'Tap to add'));
+        var bits = [];
+        if (pl.distance_m != null) bits.push((pl.distance_m / 1609.34).toFixed(1) + ' mi');
+        var addr = [pl.street, pl.city].filter(Boolean).join(', ');
+        if (addr) bits.push(addr);
+        if (bits.length) info.appendChild(document.createTextNode(' \u00b7 ' + bits.join(' \u00b7 ')));
+        box.appendChild(storeButton(pl.name, info, function (b) {
+          b.disabled = true; err('start-err', '');
+          var planned = !!(lastPos && pl.distance_m > 1500);
+          req('/v1/stores/from-map', { method: 'POST', body: { name: pl.name, lat: pl.lat, lng: pl.lng, category: pl.category,
+            street: pl.street, city: pl.city, state: pl.state, zip: pl.zip, planned: planned } })
+            .then(function (st) { pickStore(st, false); })
+            .catch(function (e) { err('start-err', e.message); b.setAttribute('aria-pressed', 'false'); })
+            .then(function () { b.disabled = false; });
+        }));
+      });
+      if (attribution) box.appendChild(el('p', 'muted small', attribution));
+    }
+  }
+  function pickStore(st, hasMenu) {
+    store = st; store.hasMenu = hasMenu;
+    updateGo(); loadMenu();
+    req('/v1/runs/announce/preview', { method: 'POST', body: { store_id: store.id } }).then(function (d) {
+      var reasons = {};
+      (d.candidates || []).forEach(function (c) { if (c.suggested) picked[c.user_id] = true; if (c.reason) reasons[c.user_id] = c.reason; });
+      renderPeople(reasons);
+    }).catch(function () {});
   }
   function updateGo() {
     var b = $('go');
-    if (!store) { b.disabled = true; b.textContent = 'Pick a store'; err('start-err', ''); return; }
-    if (!store.hasMenu) {
-      b.disabled = true; b.textContent = 'This store needs a menu first';
-      err('start-err', store.name + ' has no menu yet, so friends can\u2019t pick items. A menu can be added from the iPhone app; for now, pick a store that says Menu available.');
-      return;
-    }
+    if (!store) { b.disabled = true; b.textContent = 'Pick a store'; err('start-err', ''); show('menu-card', false); return; }
     err('start-err', '');
     b.disabled = false; b.textContent = 'Start run at ' + store.name;
   }
+
+  // ── The store's menu (optional) ──────────────────────────────────────────
+  // Friends can always type in what they want; items here just make it a tap.
+  function loadMenu() {
+    if (!store) return;
+    show('menu-card', true);
+    $('menu-title').textContent = store.name + '\u2019s menu';
+    req('/v1/stores/' + store.id + '/menu').then(function (d) { renderMenu(d.items || []); })
+      .catch(function () { renderMenu([]); });
+  }
+  function renderMenu(items) {
+    var box = clear($('menu-items'));
+    $('menu-sub').textContent = items.length
+      ? items.length + ' item' + (items.length === 1 ? '' : 's') + '. Fix a price or add what people usually get.'
+      : 'No menu yet. That\u2019s fine: friends can type in what they want. Add a few favorites to make it one tap.';
+    items.forEach(function (it) {
+      var row = el('div', 'li2');
+      row.appendChild(el('span', 'nm', it.name));
+      var pr = document.createElement('input'); pr.type = 'number'; pr.step = '0.01'; pr.min = '0.01'; pr.className = 'pr';
+      pr.value = Number(it.price).toFixed(2); pr.setAttribute('aria-label', 'Price of ' + it.name);
+      pr.disabled = !!it.set_by_store;
+      pr.addEventListener('change', function () {
+        var v = Number(pr.value); if (!(v > 0)) return;
+        saveItem(it.name, v).then(function () { pr.classList.add('hit'); });
+      });
+      row.appendChild(pr); box.appendChild(row);
+    });
+  }
+  function saveItem(name, price) {
+    err('menu-err', '');
+    return req('/v1/stores/' + store.id + '/items', { method: 'POST', body: { name: name, price: price, runner_id: me.id } })
+      .catch(function (e) { err('menu-err', e.message); throw e; });
+  }
+  $('menu-add').addEventListener('click', function () {
+    var n = $('menu-name').value.replace(/\s+/g, ' ').trim(), v = Number($('menu-price').value);
+    if (n.length < 2 || !(v > 0)) { err('menu-err', 'Add the item\u2019s name and price.'); return; }
+    saveItem(n, v).then(function () { $('menu-name').value = ''; $('menu-price').value = ''; loadMenu(); }).catch(function () {});
+  });
 
   // ── Start a run: people ──────────────────────────────────────────────────
   var people = [], picked = {};
@@ -214,15 +301,6 @@
       box.appendChild(row);
     });
   }
-  // When a store is picked, pre-tick the people who usually want something there.
-  $('stores').addEventListener('click', function () {
-    if (!store) return;
-    req('/v1/runs/announce/preview', { method: 'POST', body: { store_id: store.id } }).then(function (d) {
-      var reasons = {};
-      (d.candidates || []).forEach(function (c) { if (c.suggested) picked[c.user_id] = true; if (c.reason) reasons[c.user_id] = c.reason; });
-      renderPeople(reasons);
-    }).catch(function () {});
-  });
   each('#window button', function (b) {
     b.addEventListener('click', function () {
       win = Number(b.getAttribute('data-w'));
@@ -255,6 +333,7 @@
       show('share-msg', true);
     }
     renderRun();
+    req('/v1/me/payment-methods').then(function (m) { show('pay-setup', !(m && m.accepts_direct)); }).catch(function () {});
     clearInterval(timer);
     timer = setInterval(refresh, 8000);
     window.scrollTo(0, 0);
@@ -314,14 +393,18 @@
         pr.value = Number(ed.price[it.id] != null ? ed.price[it.id] : it.price).toFixed(2);
         pr.setAttribute('aria-label', 'Price paid for ' + it.name);
         pr.addEventListener('input', function () { var v = Number(pr.value); if (v > 0) ed.price[it.id] = v; });
-        row.appendChild(cb); row.appendChild(el('span', 'nm', it.name)); row.appendChild(pr);
+        var nm = el('span', 'nm', it.name);
+        if (it.write_in) nm.appendChild(el('span', 'wtag', 'Typed in, their guess. Enter what you really paid.'));
+        row.appendChild(cb); row.appendChild(nm); row.appendChild(pr);
         d.appendChild(row);
       });
       d.appendChild(el('p', 'muted small', 'Untick anything the store didn\u2019t have. Change a price if the receipt says something different.'));
     } else {
       items.forEach(function (it) {
         var row = el('div', 'li2' + (it.unavailable ? ' off' : ''));
-        row.appendChild(el('span', 'nm', it.name));
+        var nm2 = el('span', 'nm', it.name);
+        if (it.write_in && o.status === 'requested') nm2.appendChild(el('span', 'wtag', 'Typed in (not on the menu). Price is their guess.'));
+        row.appendChild(nm2);
         row.appendChild(el('span', '', money(it.actual_price != null ? it.actual_price : it.price)));
         d.appendChild(row);
       });
@@ -334,9 +417,12 @@
       if (!dp) loadDirect(o.id);
       var due = dp ? money(dp.amount_due) : '';
       if (!dp || dp.pay_status === 'pending') line.textContent = 'Waiting for them to pay you ' + due + '.';
-      else if (dp.pay_status === 'sent') line.textContent = 'They say they paid ' + due + ' with ' + (LABELS[dp.pay_via] || 'their app') + '. Check, then tap Got it.';
+      else if (dp.pay_status === 'sent' && dp.pay_via === 'cash') line.textContent = 'They\u2019ll pay you ' + due + ' in cash. Tap Got it once you have it.';
+      else if (dp.pay_status === 'sent') line.textContent = 'They say they paid ' + due + ' with ' + (dp.pay_via_label || LABELS[dp.pay_via] || 'their app') + '. Check, then tap Got it.';
       else if (dp.pay_status === 'received') line.textContent = 'Paid. Hand it over, then tap Delivered.';
       else if (dp.pay_status === 'disputed') line.textContent = 'You said the payment didn\u2019t arrive. RetailRun support will sort it out.';
+    } else if (o.status === 'purchased' && o.pay_method === 'crypto') {
+      line.textContent = o.payment_status === 'crypto_paid' ? 'Paid in USDC. Drop it off, then tap Delivered.' : 'They pay you in USDC now that you\u2019ve bought it. Drop it off, then tap Delivered.';
     } else if (o.status === 'purchased') line.textContent = 'Their card is charged the real total. Drop it off, then tap Delivered.';
     else if (o.status === 'delivered') line.textContent = 'Waiting for them to confirm they got it.';
     else if (o.status === 'completed') line.textContent = 'Done. Your Run Points are on the way.';
@@ -353,7 +439,7 @@
     } else if (o.status === 'purchased') {
       if (o.pay_method === 'direct' && dp && (dp.pay_status === 'sent' || dp.pay_status === 'pending')) {
         btn('Got it', 'btn-go', function () { return req('/v1/orders/' + o.id + '/direct/received', { method: 'POST' }).then(function () { delete direct[o.id]; refresh(); }).catch(fail); });
-        if (dp.pay_status === 'sent') btn('It didn\u2019t arrive', 'btn-ghost', function () {
+        if (dp.pay_status === 'sent' && dp.pay_via !== 'cash') btn('It didn\u2019t arrive', 'btn-ghost', function () {
           if (!window.confirm('Tell RetailRun the payment never arrived?')) return Promise.resolve();
           return req('/v1/orders/' + o.id + '/direct/not-paid', { method: 'POST', body: {} }).then(function () { delete direct[o.id]; refresh(); }).catch(fail);
         });

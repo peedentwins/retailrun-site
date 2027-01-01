@@ -456,6 +456,12 @@
   function fillHandles(d) {
     var h = (d && d.methods) || {};
     APPS.forEach(function (k) { $('d-' + k).value = h[k] || ''; });
+    var others = (d && d.others) || [];
+    [0, 1, 2].forEach(function (i) {
+      var o = others[i] || {};
+      $('d-o' + i + '-name').value = o.name || ''; $('d-o' + i + '-handle').value = o.handle || ''; $('d-o' + i + '-link').value = o.link || '';
+    });
+    $('d-cash').checked = !!(d && d.cash);
     var on = d && d.accepts_direct;
     $('d-badge').textContent = on ? 'On ✓' : 'Not set up'; $('d-badge').className = on ? 'badge ok' : 'badge';
   }
@@ -463,6 +469,10 @@
   $('d-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var body = {}; APPS.forEach(function (k) { body[k] = $('d-' + k).value.trim(); });
+    body.others = [0, 1, 2].map(function (i) {
+      return { name: $('d-o' + i + '-name').value.trim(), handle: $('d-o' + i + '-handle').value.trim(), link: $('d-o' + i + '-link').value.trim() };
+    }).filter(function (o) { return o.name || o.handle || o.link; });
+    body.cash = $('d-cash').checked;
     var b = $('d-save'); b.disabled = true; b.textContent = 'Saving…'; msg('d-err', ''); msg('d-ok', '');
     req('/v1/me/payment-methods', { method: 'PUT', body: body })
       .then(function (d) {
@@ -471,6 +481,65 @@
       })
       .catch(function (e2) { msg('d-err', e2.message); })
       .then(function () { b.disabled = false; b.textContent = 'Save'; });
+  });
+
+  // ── Credit with USDC on Ronin (Dec 31 2026) ─────────────────────────────────
+  var usdc = null;
+  function loadUsdc() {
+    return req('/v1/credit/usdc').then(function (u) {
+      usdc = u;
+      show('u-off', !u.enabled); show('u-nowallet', u.enabled && !u.wallet_verified); show('u-ready', u.enabled && u.wallet_verified);
+      if (u.enabled && u.wallet_verified) {
+        $('u-mine').textContent = u.your_wallet.slice(0, 8) + '\u2026' + u.your_wallet.slice(-6);
+        $('u-addr').textContent = u.wallet;
+        show('u-send', !!provider());
+      }
+    }).catch(function () {});
+  }
+  $('u-box').addEventListener('toggle', function () { if ($('u-box').open) loadUsdc(); });
+  $('u-towallet').addEventListener('click', function (e) { e.preventDefault(); openTab('wallet'); });
+  $('u-copy').addEventListener('click', function () {
+    try { navigator.clipboard.writeText(usdc.wallet); $('u-copy').textContent = 'Copied'; } catch (e) { $('u-copy').textContent = usdc.wallet; }
+  });
+  function confirmUsdc(tx, tries) {
+    return req('/v1/credit/usdc/confirm', { method: 'POST', body: { tx_hash: tx } })
+      .then(function (r) { msg('u-ok', 'Added ' + money(r.added) + ' of credit. Your balance is ' + money(r.balance) + '.'); $('u-tx').value = ''; loadCredit(); })
+      .catch(function (e) {
+        if (/confirming/i.test(e.message) && (tries || 0) < 15) {
+          msg('u-ok', 'Confirming on the Ronin network\u2026');
+          return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return confirmUsdc(tx, (tries || 0) + 1); });
+        }
+        msg('u-ok', ''); throw e;
+      });
+  }
+  $('u-confirm').addEventListener('click', function () {
+    var tx = $('u-tx').value.trim(), b = this;
+    if (!/^0x[0-9a-fA-F]{64}$/.test(tx)) { msg('u-err', 'Paste the transaction hash from your wallet (starts with 0x, 66 characters).'); return; }
+    msg('u-err', ''); b.disabled = true;
+    confirmUsdc(tx).catch(function (e) { msg('u-err', e.message); }).then(function () { b.disabled = false; });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-usdc]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var p = provider(); if (!p || !usdc) return;
+      var amt = Number(btn.getAttribute('data-usdc')), units = BigInt(amt) * 1000000n, from;
+      var pad = function (h) { return ('0'.repeat(64) + h.replace(/^0x/, '')).slice(-64); };
+      msg('u-err', ''); msg('u-ok', 'Approve the payment in Ronin Wallet\u2026'); btn.disabled = true;
+      p.request({ method: 'eth_requestAccounts' }).then(function (acc) {
+        from = acc && acc[0];
+        if (!from || from.toLowerCase() !== usdc.your_wallet.toLowerCase()) {
+          throw new Error('Switch Ronin Wallet to your linked wallet (' + usdc.your_wallet.slice(0, 8) + '\u2026) first.');
+        }
+        return p.request({ method: 'eth_chainId' });
+      }).then(function (cid) {
+        var want = '0x' + Number(usdc.chain_id).toString(16);
+        if (String(cid).toLowerCase() !== want) return p.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: want }] });
+      }).then(function () {
+        return p.request({ method: 'eth_sendTransaction', params: [{ from: from, to: usdc.token_address, value: '0x0',
+          data: '0xa9059cbb' + pad(usdc.wallet.toLowerCase()) + pad(units.toString(16)) }] });
+      }).then(function (tx) { return confirmUsdc(tx); })
+        .catch(function (e) { var m = String((e && e.message) || e); msg('u-ok', ''); msg('u-err', /reject|denied|cancel/i.test(m) ? 'Payment cancelled in your wallet.' : m); })
+        .then(function () { btn.disabled = false; });
+    });
   });
 
   // ── Step 1: wallet ───────────────────────────────────────────────────────────
