@@ -417,6 +417,10 @@
     var line = el('p', 'small', '');
     line.style.margin = '10px 0 0';
     if (o.status === 'requested') line.textContent = 'Tip ' + money(o.tip_amount) + '. Accept to add it to your run.';
+    else if (o.status === 'accepted' && o.approval_status === 'pending') line.textContent = 'Waiting for ' + (o.requester_name || 'them') + ' to OK ' + money(o.approval_total) + '. You\u2019ll get a buzz when they answer.';
+    else if (o.status === 'accepted' && o.approval_status === 'declined') line.textContent = (o.requester_name || 'They') + ' said no to ' + money(o.approval_total) + '. Untick what went up, then tap Bought it (up to ' + money(o.price_limit) + ').';
+    else if (o.status === 'accepted' && (edits[o.id] || {}).over) line.textContent = 'That comes to more than ' + (o.requester_name || 'they') + ' said is OK (up to ' + money(o.price_limit) + '). Ask them to approve, or untick what went up.';
+    else if (o.status === 'accepted') line.textContent = 'OK up to ' + money(o.price_limit) + ' without asking.';
     else if (o.status === 'purchased' && o.pay_method === 'direct') {
       if (!dp) loadDirect(o.id);
       var due = dp ? money(dp.amount_due) : '';
@@ -440,6 +444,9 @@
       btn('Decline', 'btn-ghost', function () { return window.confirm('Decline ' + (o.requester_name || 'this') + '\u2019s order?') ? act(o, 'decline', actor) : Promise.resolve(); });
     } else if (o.status === 'accepted') {
       btn('Bought it', 'btn-go', function () { return bought(o); });
+      if ((edits[o.id] || {}).over && o.approval_status !== 'pending') {
+        btn('Ask ' + String(o.requester_name || 'them').split(' ')[0] + ' to approve', 'btn-ghost', function () { return askApproval(o); });
+      }
     } else if (o.status === 'purchased') {
       if (o.pay_method === 'direct' && dp && (dp.pay_status === 'sent' || dp.pay_status === 'pending')) {
         btn('Got it', 'btn-go', function () { return req('/v1/orders/' + o.id + '/direct/received', { method: 'POST' }).then(function () { delete direct[o.id]; refresh(); }).catch(fail); });
@@ -482,12 +489,33 @@
       if (off.length) body.unavailable_item_ids = off;
       if (Object.keys(prices).length) body.item_prices = prices;
       if (p) { body.lat = p.lat; body.lng = p.lng; }
-      return req('/v1/orders/' + o.id + '/purchase', { method: 'POST', body: body, web: true }).then(function () {
+      return req('/v1/orders/' + o.id + '/purchase', { method: 'POST', body: body, web: true }).catch(function (e) {
+        // Over what they said is OK: offer to ask instead of a dead end.
+        if (e.status === 400 && /approve/i.test(e.message)) { ed.over = true; renderRun(); return 'over'; }
+        throw e;
+      }).then(function (r) {
+        if (r === 'over') return;
         delete edits[o.id];
         if (!p) err('run-err', 'Location was off, so this run won\u2019t earn Run Points. Allow location for retailrun.app next time.');
         refresh();
       });
     }).catch(fail);
+  }
+  function askApproval(o) {
+    err('run-err', '');
+    var ed = edits[o.id] || { off: {}, price: {} };
+    var off = Object.keys(ed.off).map(Number), prices = {};
+    (o.items || []).forEach(function (it) {
+      var v = ed.price[it.id];
+      if (v != null && !ed.off[it.id] && Math.abs(v - it.price) >= 0.005) prices[String(it.id)] = Math.round(v * 100) / 100;
+    });
+    return here().then(function (p) {
+      var body = { actor_id: me.id };
+      if (off.length) body.unavailable_item_ids = off;
+      if (Object.keys(prices).length) body.item_prices = prices;
+      if (p) { body.lat = p.lat; body.lng = p.lng; }
+      return req('/v1/orders/' + o.id + '/approval', { method: 'POST', body: body, web: true });
+    }).then(function () { ed.over = false; refresh(); }).catch(fail);
   }
   function delivered(o) {
     err('run-err', '');

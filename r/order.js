@@ -36,7 +36,7 @@
   var mc = /[?&]credit=([A-Za-z0-9_]{6,120})/.exec(location.search);
   var creditReturn = mc ? mc[1] : '';
   var LABELS = { apple_cash: 'Apple Cash', venmo: 'Venmo', cashapp: 'Cash App', zelle: 'Zelle', paypal: 'PayPal' };
-  var payChoice = 'direct', runDirect = null, dpInfo = null, writeIns = [], cpInfo = null;
+  var payChoice = 'direct', runDirect = null, dpInfo = null, writeIns = [], cpInfo = null, overOk = 5, apStripe = null, apElements = null;
   // Apple Cash can't be sent from an Android phone.
   function usable(list) { return (list || []).filter(function (m) { return !(isAndroid && m === 'apple_cash'); }); }
 
@@ -150,13 +150,43 @@
     if (!(price > 0) || price > 200) { err('pick-err', 'Add your best guess at the price, so ' + runnerName() + ' knows what to expect.'); return; }
     if (writeIns.length >= 10) { err('pick-err', 'That\u2019s 10 typed-in items, the most for one order.'); return; }
     writeIns.push({ name: name.slice(0, 80), price: Math.round(price * 100) / 100 });
-    $('wi-name').value = ''; $('wi-price').value = ''; err('pick-err', '');
+    $('wi-name').value = ''; $('wi-price').value = ''; err('pick-err', ''); show('wi-hint', false); estFor = ''; autoPrice = false;
     if (!started) { started = true; ev('checkout_start'); }
     renderWriteIns(); requote();
   }
   $('wi-btn').addEventListener('click', addWriteIn);
+  // Jan 1 2027: an estimate for this store fills in as they type the name.
+  var estTimer = null, estFor = '', autoPrice = false;
+  $('wi-name').addEventListener('input', function () {
+    clearTimeout(estTimer);
+    var name = $('wi-name').value.replace(/\s+/g, ' ').trim();
+    if (name.length < 3) { show('wi-hint', false); return; }
+    estTimer = setTimeout(function () {
+      if (name === estFor) return;
+      estFor = name;
+      $('wi-hint').textContent = 'Looking up a price\u2026'; show('wi-hint', true);
+      req('/v1/r/' + encodeURIComponent(code) + '/estimate', { method: 'POST', body: { names: [name] } }).then(function (d) {
+        if ($('wi-name').value.replace(/\s+/g, ' ').trim() !== name) return;
+        var it = (d.items || [])[0];
+        if (it && it.price) {
+          if (!$('wi-price').value || autoPrice) { $('wi-price').value = Number(it.price).toFixed(2); autoPrice = true; }
+          $('wi-hint').textContent = (it.source === 'menu' ? 'On ' + run.store.name + '\u2019s menu at ' : 'Estimated ') + money(it.price) +
+            (it.source === 'menu' ? '.' : ' at ' + run.store.name + '. Change it if you know better. ' + runnerName() + ' enters the real price.');
+        } else {
+          $('wi-hint').textContent = 'No estimate for that one. Add your best guess.';
+        }
+      }).catch(function () { show('wi-hint', false); });
+    }, 700);
+  });
+  $('wi-price').addEventListener('input', function () { autoPrice = false; });
   $('wi-price').addEventListener('keydown', function (e) { if (e.key === 'Enter') addWriteIn(); });
   function picks() { return ids().length + writeIns.length; }
+  each('#room button', function (b) {
+    b.addEventListener('click', function () {
+      overOk = Number(b.getAttribute('data-o'));
+      each('#room button', function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    });
+  });
   function requote() {
     var list = ids();
     var btn = $('to-account');
@@ -311,7 +341,7 @@
     b.addEventListener('click', function () {
       var amt = Number(b.getAttribute('data-a'));
       each('#credit-box .amts button', function (x) { x.disabled = true; });
-      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), wi: writeIns, tip: tip, choice: 'direct', at: Date.now() }));
+      lsSet('rr_resume_' + code, JSON.stringify({ ids: ids(), wi: writeIns, tip: tip, room: overOk, choice: 'direct', at: Date.now() }));
       ev('credit_start');
       req('/v1/credit/checkout', { method: 'POST', auth: true, body: { amount_dollars: amt, return_code: code } })
         .then(function (d) { location.href = d.checkout_url; })
@@ -329,7 +359,7 @@
   function createDirectOrder(method) {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
       store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
-      announcement_id: run.announcement_id, tip_percent: tip, pay_method: method || 'direct' } })
+      announcement_id: run.announcement_id, tip_percent: tip, over_ok: overOk, pay_method: method || 'direct' } })
       .then(function (o) {
         order = o; lsSet('rr_order_' + code, o.id); lsSet('rr_resume_' + code, null);
         ev('order_placed', o.id);
@@ -342,6 +372,10 @@
     if (!saved || Date.now() - (saved.at || 0) > 3 * 3600 * 1000) { renderItems(); show('s-pick', true); return; }
     (saved.ids || []).forEach(function (i) { run.items.forEach(function (it) { if (it.id === i) chosen[it.id] = it; }); });
     writeIns = (saved.wi || []).slice(0, 10);
+    if (saved.room != null) {
+      overOk = Number(saved.room);
+      each('#room button', function (x) { var on = Number(x.getAttribute('data-o')) === overOk; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
     tip = Number(saved.tip) || tip; started = true;
     each('#tips button', function (x) { var on = Number(x.getAttribute('data-t')) === tip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     renderItems();
@@ -363,7 +397,7 @@
   function createOrder() {
     return req('/v1/orders', { method: 'POST', auth: true, body: {
       store_id: run.store.id, item_ids: ids(), write_ins: writeIns, requester_id: me.id,
-      announcement_id: run.announcement_id, tip_percent: tip, pay_method: 'card' } })
+      announcement_id: run.announcement_id, tip_percent: tip, over_ok: overOk, pay_method: 'card' } })
       .then(function (o) {
         order = o;
         lsSet('rr_order_' + code, o.id);
@@ -451,6 +485,16 @@
     }
     $('st-title').textContent = titles[s] || 'Your order';
     $('st-sub').textContent = subs[s] || '';
+    var waiting = order.approval_status === 'pending' && s === 'accepted';
+    if (waiting) $('st-sub').textContent = who + ' needs your OK on the new total.';
+    renderApproval(waiting);
+    var ch = order.price_changes || [];
+    show('st-changes', ch.length > 0 && ['purchased', 'delivered', 'completed'].indexOf(s) >= 0);
+    var chl = clear($('ch-lines'));
+    ch.forEach(function (c) {
+      chl.appendChild(el('li', '', c.missing ? c.name + ': not available, not charged'
+        : c.name + ': ' + (c.write_in ? 'estimated ' : '') + money(c.estimate) + ' \u2192 paid ' + money(c.paid)));
+    });
     var cStep = crypto && !cPaid && (s === 'purchased' || s === 'delivered');
     show('st-crypto', cStep && !!cpInfo);
     if (cStep && !cpInfo) loadCrypto();
@@ -564,6 +608,52 @@
     show('dp-opts', open); show('dp-mark', open); show('dp-how', open && hows.length > 0);
     show('dp-due', st !== 'received');
   }
+
+  // ── Approve a higher total (Jan 1 2027) ───────────────────────────────────
+  function renderApproval(on) {
+    show('st-approve', on);
+    if (!on) { show('ap-pay', false); return; }
+    var who = runnerName();
+    $('ap-msg').textContent = who + ' says your order comes to ' + money(order.approval_total) + '. You said OK up to ' + money(order.price_limit) + '.';
+    var ul = clear($('ap-lines'));
+    (order.approval_changes || []).forEach(function (l) { ul.appendChild(el('li', '', l)); });
+    $('ap-yes').textContent = 'Approve ' + money(order.approval_total);
+  }
+  function afterApproval(o) { order = o; show('ap-pay', false); show('ap-btns', true); renderStatus(); }
+  $('ap-yes').addEventListener('click', function () {
+    var b = $('ap-yes'); b.disabled = true; err('st-err', '');
+    req('/v1/orders/' + order.id + '/approval/approve', { method: 'POST', auth: true }).then(function (r) {
+      if (!r.needs_card) return afterApproval(r.order);
+      // Card: a new hold for the new total, confirmed here.
+      return req('/v1/payments/config').then(function (cfg) {
+        if (!cfg || !cfg.publishable_key || !window.Stripe) throw new Error('Card payments aren\u2019t available right now.');
+        apStripe = window.Stripe(cfg.publishable_key);
+        apElements = apStripe.elements({ clientSecret: r.client_secret, appearance: { theme: 'night',
+          variables: { colorPrimary: '#99d63a', colorBackground: '#171722', colorText: '#F5F7FB', borderRadius: '12px' } } });
+        clear($('ap-pay-el'));
+        apElements.create('payment', { layout: 'tabs' }).mount('#ap-pay-el');
+        $('ap-card').textContent = 'Hold ' + money(r.amount) + ' on my card';
+        show('ap-btns', false); show('ap-pay', true);
+      });
+    }).catch(function (e) { err('st-err', e.message); }).then(function () { b.disabled = false; });
+  });
+  $('ap-card').addEventListener('click', function () {
+    var b = $('ap-card'); if (!apStripe || !apElements) return;
+    b.disabled = true; err('st-err', '');
+    apStripe.confirmPayment({ elements: apElements, redirect: 'if_required', confirmParams: { return_url: location.href.split('#')[0] } })
+      .then(function (res) {
+        if (res.error) throw new Error(res.error.message || 'Your card was not accepted.');
+        return req('/v1/orders/' + order.id + '/approval/card-confirmed', { method: 'POST', auth: true });
+      })
+      .then(afterApproval)
+      .catch(function (e) { err('st-err', e.message); })
+      .then(function () { b.disabled = false; });
+  });
+  $('ap-no').addEventListener('click', function () {
+    var b = $('ap-no'); b.disabled = true;
+    req('/v1/orders/' + order.id + '/approval/decline', { method: 'POST', auth: true }).then(afterApproval)
+      .catch(function (e) { err('st-err', e.message); }).then(function () { b.disabled = false; });
+  });
 
   // ── Pay in USDC (Ronin) ───────────────────────────────────────────────────
   // Inside the Ronin Wallet app's browser (or with its desktop extension) the
