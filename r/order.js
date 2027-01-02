@@ -744,26 +744,68 @@
   }
   function shortAddr(a) { return a ? a.slice(0, 8) + '\u2026' + a.slice(-6) : ''; }
   function usd(v) { return Number(v || 0).toFixed(2) + ' USDC'; }
+  // Jan 1 2027: pay in USDC, RON or ETH (whatever's live), through RetailRunPay
+  // in one step when it's switched on, the same way the app does.
+  var cpToken = null, cpTokens = null;
+  function loadTokens() {
+    if (cpTokens) return Promise.resolve(cpTokens);
+    return req('/v1/orders/crypto/tokens').then(function (l) {
+      cpTokens = (l || []).filter(function (t) { return t.enabled && t.symbol !== 'RUN'; });
+      if (!cpTokens.length) cpTokens = [{ symbol: 'USDC', name: 'USD Coin' }];
+      var saved = prefs.cpToken;
+      cpToken = cpTokens.some(function (t) { return t.symbol === saved; }) ? saved
+        : (cpTokens.some(function (t) { return t.symbol === 'USDC'; }) ? 'USDC' : cpTokens[0].symbol);
+      var box = clear($('cp-tokens'));
+      cpTokens.forEach(function (t) {
+        var b = el('button', '', t.symbol); b.type = 'button'; b.setAttribute('data-t', t.symbol);
+        b.addEventListener('click', function () {
+          if (cpToken === t.symbol) return;
+          cpToken = t.symbol; savePref('cpToken', cpToken); markTokens(); cpInfo = null; loadCrypto();
+        });
+        box.appendChild(b);
+      });
+      markTokens();
+      show('cp-tokens', cpTokens.length > 1);
+      return cpTokens;
+    }).catch(function () { cpTokens = [{ symbol: 'USDC' }]; cpToken = 'USDC'; return cpTokens; });
+  }
+  function markTokens() {
+    each('#cp-tokens button', function (x) { var on = x.getAttribute('data-t') === cpToken; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function fmtUnits(units, dec) {
+    var s = BigInt(units).toString().padStart(dec + 1, '0');
+    var whole = s.slice(0, s.length - dec), frac = s.slice(s.length - dec).replace(/0+$/, '').slice(0, 6);
+    return whole + (frac ? '.' + frac : '');
+  }
   function loadCrypto() {
-    return req('/v1/orders/' + order.id + '/crypto-quote?token=USDC', { auth: true }).then(function (q) {
+    return loadTokens().then(function () {
+      return req('/v1/orders/' + order.id + '/crypto-quote?token=' + encodeURIComponent(cpToken || 'USDC'), { auth: true });
+    }).then(function (q) {
       cpInfo = q; renderCrypto(); show('st-crypto', true); return q;
     }).catch(function (e) { err('st-err', e.message); });
   }
   function feeOnly() { return order.payment_status === 'crypto_fee_due'; }
   function renderCrypto() {
     var q = cpInfo, who = runnerName();
-    $('cp-due').textContent = usd(feeOnly() ? q.fee_usd : q.total_usd);
+    var units = feeOnly() ? BigInt(q.fee_units) : BigInt(q.runner_units) + BigInt(q.fee_units || 0);
+    $('cp-due').textContent = usd(feeOnly() ? q.fee_usd : q.total_usd) +
+      (q.token !== 'USDC' ? ' \u00b7 ' + fmtUnits(units, q.decimals) + ' ' + q.token : '');
+    $('cp-wallet').textContent = 'Pay ' + q.token + ' with Ronin Wallet';
     var box = clear($('cp-legs'));
-    function leg(label, amt, addr) {
+    function leg(label, amt, addr, u) {
       var r = el('div', 'payrow'), w = el('div', 'who');
-      w.appendChild(el('b', '', label + ': ' + usd(amt))); w.appendChild(el('span', '', addr));
+      var shown = q.token === 'USDC' ? usd(amt) : fmtUnits(BigInt(u), q.decimals) + ' ' + q.token + ' (' + usd(amt) + ')';
+      w.appendChild(el('b', '', label + ': ' + shown)); w.appendChild(el('span', '', addr));
       var b = el('button', '', 'Copy'); b.type = 'button';
       b.addEventListener('click', function () { try { navigator.clipboard.writeText(addr); b.textContent = 'Copied'; } catch (e) { b.textContent = shortAddr(addr); } });
       r.appendChild(w); r.appendChild(b); box.appendChild(r);
     }
-    if (!feeOnly()) leg('To ' + who, q.runner_usd, q.runner_wallet);
-    if (Number(q.fee_units) > 0) leg('To RetailRun (fee)', q.fee_usd, q.fee_wallet);
+    if (!feeOnly()) leg('To ' + who, q.runner_usd, q.runner_wallet, q.runner_units);
+    if (Number(q.fee_units) > 0) leg('To RetailRun (fee)', q.fee_usd, q.fee_wallet, q.fee_units);
     show('cp-wallet', !!wallet());
+    $('cp-manual').querySelector('p:nth-of-type(2)').textContent = (q.splitter && !feeOnly())
+      ? 'Or pay from another device: send both amounts yourself from your Ronin wallet, then paste each transaction hash:'
+      : 'Or send both amounts yourself from your Ronin wallet, then paste each transaction hash:';
     show('cp-manual', true);
     show('cp-tx1', !feeOnly());
     $('cp-tx2').placeholder = 'Transaction to RetailRun (0x\u2026)';
@@ -777,18 +819,48 @@
     return { from: from, to: to, value: '0x' + BigInt(units).toString(16) };
   }
   function cState(msg, ok) { var n = $('cp-state'); n.textContent = msg || ''; n.className = 'small' + (ok ? ' ok' : '') + (msg ? '' : ' hidden'); }
-  function reportCrypto(runnerTx, feeTx, tries) {
+  function reportCrypto(runnerTx, feeTx, tries, payTx) {
     var q = cpInfo;
-    return req('/v1/orders/' + order.id + '/crypto-paid', { method: 'POST', auth: true, body: {
-      token: q.token, runner_tx: runnerTx || null, fee_tx: feeTx || null, quote_blob: q.quote_blob, quote_sig: q.quote_sig } })
-      .then(function (o) { order = o; cpInfo = null; cState('Paid in USDC. Thanks!', true); renderStatus(); })
+    var body = { token: q.token, quote_blob: q.quote_blob, quote_sig: q.quote_sig };
+    if (payTx) body.pay_tx = payTx; else { body.runner_tx = runnerTx || null; body.fee_tx = feeTx || null; }
+    return req('/v1/orders/' + order.id + '/crypto-paid', { method: 'POST', auth: true, body: body })
+      .then(function (o) { order = o; cState('Paid in ' + q.token + '. Thanks!', true); cpInfo = null; renderStatus(); })
       .catch(function (e) {
         if (/confirming/i.test(e.message) && (tries || 0) < 15) {
           cState('Confirming on the Ronin network\u2026');
-          return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return reportCrypto(runnerTx, feeTx, (tries || 0) + 1); });
+          return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { return reportCrypto(runnerTx, feeTx, (tries || 0) + 1, payTx); });
         }
         throw e;
       });
+  }
+  // RetailRunPay: one transaction pays the fee to RetailRun and the rest to the
+  // runner, or neither. Selectors match the app (and the contract's tests).
+  function payNativeTx(from, q) {
+    var total = BigInt(q.runner_units) + BigInt(q.fee_units || 0);
+    return { from: from, to: q.splitter, value: '0x' + total.toString(16),
+      data: '0xcc644b5c' + hex64(BigInt(order.id).toString(16)) + hex64(q.runner_wallet.toLowerCase())
+        + hex64(BigInt(q.runner_units).toString(16)) + hex64((q.fee_wallet || '0x0').toLowerCase())
+        + hex64(BigInt(q.fee_units || 0).toString(16)) };
+  }
+  function approveTx(from, q, units) {
+    return { from: from, to: q.token_address, value: '0x0',
+      data: '0x095ea7b3' + hex64(q.splitter.toLowerCase()) + hex64(BigInt(units).toString(16)) };
+  }
+  function payTokenTx(from, q) {
+    return { from: from, to: q.splitter, value: '0x0',
+      data: '0xdc618e3a' + hex64(BigInt(order.id).toString(16)) + hex64(q.token_address.toLowerCase())
+        + hex64(q.runner_wallet.toLowerCase()) + hex64(BigInt(q.runner_units).toString(16))
+        + hex64((q.fee_wallet || '0x0').toLowerCase()) + hex64(BigInt(q.fee_units || 0).toString(16)) };
+  }
+  function waitMined(p, tx, tries) {
+    return p.request({ method: 'eth_getTransactionReceipt', params: [tx] }).then(function (r) {
+      if (r && r.status != null) {
+        if (String(r.status) === '0x0' || r.status === 0) throw new Error('Your wallet approval didn\u2019t go through. Try again.');
+        return r;
+      }
+      if ((tries || 0) > 45) throw new Error('The network is slow to confirm. Tap Pay again in a minute; you won\u2019t be asked to approve twice.');
+      return new Promise(function (res) { setTimeout(res, 2000); }).then(function () { return waitMined(p, tx, (tries || 0) + 1); });
+    });
   }
   $('cp-wallet').addEventListener('click', function () {
     var b = $('cp-wallet'), p = wallet(); if (!p) return;
@@ -807,17 +879,40 @@
         }
       })
       .then(function () {
+        // One step through RetailRunPay when it's live (and the runner isn't already paid).
+        if (q.splitter && !feeOnly()) {
+          var total = BigInt(q.runner_units) + BigInt(q.fee_units || 0);
+          var step = Promise.resolve();
+          if (q.token_address) {
+            var key = 'rr_approve_' + order.id + '_' + q.token, prior = lsGet(key);
+            if (!(prior && BigInt(prior) >= total)) {
+              cState('Step 1 of 2: in Ronin Wallet, allow RetailRunPay to use exactly ' + fmtUnits(total, q.decimals) + ' ' + q.token + '.');
+              step = p.request({ method: 'eth_sendTransaction', params: [approveTx(from, q, total)] })
+                .then(function (ax) { cState('Waiting for the network to confirm that\u2026'); return waitMined(p, ax); })
+                .then(function () { lsSet(key, total.toString()); });
+            }
+          }
+          return step.then(function () {
+            cState((q.token_address ? 'Step 2 of 2: ' : '') + 'Confirm the payment in Ronin Wallet. It pays ' + runnerName() + ' and RetailRun\u2019s fee together.');
+            return p.request({ method: 'eth_sendTransaction', params: [q.token_address ? payTokenTx(from, q) : payNativeTx(from, q)] });
+          }).then(function (payTx) { cState('Checking your payment on the Ronin network\u2026'); return reportCrypto(null, null, 0, payTx); })
+            .then(function () { return 'done'; });
+        }
         if (feeOnly()) return null;
         cState('Approve the payment to ' + runnerName() + ' in Ronin Wallet.');
         return p.request({ method: 'eth_sendTransaction', params: [transferTx(from, q, q.runner_wallet, q.runner_units)] });
       })
       .then(function (tx) {
+        if (tx === 'done') return 'done';
         runnerTx = tx;
         if (!(Number(q.fee_units) > 0)) return null;
         cState('Now approve RetailRun\u2019s fee.');
         return p.request({ method: 'eth_sendTransaction', params: [transferTx(from, q, q.fee_wallet, q.fee_units)] });
       })
-      .then(function (feeTx) { cState('Checking your payment on the Ronin network\u2026'); return reportCrypto(runnerTx, feeTx); })
+      .then(function (feeTx) {
+        if (feeTx === 'done') return;
+        cState('Checking your payment on the Ronin network\u2026'); return reportCrypto(runnerTx, feeTx);
+      })
       .catch(function (e) {
         var m = String((e && e.message) || e);
         cState('');

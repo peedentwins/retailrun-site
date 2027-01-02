@@ -271,7 +271,8 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
         <ul id="ch-lines" class="small" style="margin:0;padding-left:18px"></ul>
       </div>
       <div id="st-crypto" class="hidden" style="margin:10px 0 6px">
-        <p class="muted small" style="margin:0">Pay in USDC on Ronin</p>
+        <p class="muted small" style="margin:0" id="cp-title">Pay in crypto on Ronin</p>
+        <div class="tips" id="cp-tokens" role="group" aria-label="Token to pay with" style="margin:8px 0 4px"></div>
         <p class="due" id="cp-due"></p>
         <div id="cp-legs"></div>
         <button class="btn btn-go hidden" id="cp-wallet" type="button" style="margin-top:10px">Pay with Ronin Wallet</button>
@@ -283,6 +284,7 @@ details p{color:var(--dim);font-size:15px;margin:8px 0}
           <button class="btn btn-ghost" id="cp-submit" type="button" style="margin-top:8px">I sent both</button>
         </div>
         <p class="small hidden" id="cp-state" style="margin:10px 0 0"></p>
+        <p class="muted small" style="margin:10px 0 0">Keep 10+ RON in your wallet afterwards: it pays the network fee on crypto payments and earns a small Run Points boost.</p>
       </div>
       <div id="st-direct" class="hidden" style="margin:10px 0 6px">
         <p class="muted small" style="margin:0">Pay <span class="js-runner"></span></p>
